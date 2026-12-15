@@ -4,5 +4,6 @@ __pycache__/
 venv/
 .env
 .DS_Store
-data/
-*.sqlite3
+data/tracks/
+data/*.sqlite*
+bench/results/*.jsonl

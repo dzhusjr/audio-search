@@ -1,27 +1,58 @@
 # Audio Search
 
-Pet project: upload audio tracks, process them with local models (STT, genre,
-embeddings), and search them by name, lyrics or meaning.
+Pet project: upload audio tracks, process them with local models, search them by
+title, lyrics and meaning. The real goal is to build the same processing pipeline
+three ways and measure what actually differs.
 
-Real goal is learning: the same processing pipeline gets built three ways —
-Celery + RabbitMQ, Kafka, and serverless (Knative/OpenFaaS) — to compare how
-each manages concurrency, scaling and failure.
+Benchmark results and what they mean for the project: **[docs/benchmark-report.md](docs/benchmark-report.md)**.
+
+## The pipeline
+
+```
+upload ─┬─> stt ──> emb ─┐
+        └─> genre ───────┴─> idx     (idx waits for both branches)
+```
+
+`pipeline/steps.py` holds that logic and nothing else does. Every transport calls
+`run_step()`; that is what makes the comparison fair, because only the way the step
+gets invoked changes.
+
+- `pipeline/audio.py` — WAV I/O and a log-mel front end, numpy only
+- `modelsvc/` — the models behind one HTTP service with a hard concurrency limit,
+  the way CETL keeps its AI services separate from the workers
+- `pipeline/store.py` — Postgres/Redis stand-ins: track state and the fan-in counter
+  in Redis, the index in SQLite (Elasticsearch in the real thing)
+
+## The three transports
+
+| | module | how a step is started |
+|---|---|---|
+| A | `transports/celery_app.py` | Celery task per step, RabbitMQ broker, `acks_late` |
+| B | `transports/log_worker.py` | append-only log, consumer group, offset moves on ack, partition per track |
+| C | `transports/faas_gateway.py` | one process per invocation, kept warm briefly, then scaled to zero |
+
+## Running it
+
+```bash
+make deps                      # or: docker compose --profile celery up
+make tracks                    # generate the test library
+make bench                     # 6 scenarios x 3 transports, writes bench/results/
+make report                    # summary table
+```
+
+With Docker:
+
+```bash
+docker compose --profile celery up     # RabbitMQ + workers
+docker compose --profile log up        # Redpanda + consumers
+docker compose --profile faas up       # scale-to-zero runtime
+```
+
+`MODEL_SLOTS` sets the concurrency limit of the model service and `WORKERS` the number
+of workers — those two knobs are what the benchmark varies, and the report explains why
+the ratio between them matters more than either one alone.
 
 ## Status
 
-Phase 1: skeleton + Celery pipeline + Elasticsearch search + local Kubernetes
-(k3d/kind). See `docs/specs/` and `docs/plans/` for the spec-driven work log.
-
-## Stack
-
-- API: FastAPI
-- Processing: Celery + RabbitMQ (phase 1), Kafka and serverless come later
-- Storage: PostgreSQL (metadata), MinIO (audio), Elasticsearch (search index)
-- Models: Whisper-class STT, HuggingFace genre classifier, text embeddings —
-  each its own local service
-- Deploy: Docker Compose first, then a local Kubernetes cluster
-
-## Non-goals (v1)
-
-- Mobile app, cloud AI APIs, hosting someone else's music catalog, training
-  custom models, production hosting/SLA.
+Phase 1 (skeleton, Celery pipeline, search, local Kubernetes) is in progress; the
+orchestration comparison that phase 2 was meant to produce is already done and written up.

@@ -1,14 +1,54 @@
-version: "3.9"
+name: audio-search
+
+# Each transport is its own service, started by profile:
+#   docker compose --profile celery up
+#   docker compose --profile log    up
+#   docker compose --profile faas   up
+# The pipeline, the model service and the stores are shared, so a switch of
+# profile changes the transport and nothing else.
+
+x-app: &app
+  build: .
+  environment:
+    MODEL_URL: http://modelsvc:8099
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER: amqp://guest:guest@rabbitmq:5672//
+    KAFKA_BROKERS: redpanda:9092
+    INDEX_DB: /data/index.sqlite
+    TRACE_FILE: /data/trace.jsonl
+    OMP_NUM_THREADS: "1"
+  volumes:
+    - ./data:/data
+    - ./:/app
+  depends_on:
+    modelsvc:
+      condition: service_healthy
 
 services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_DB: audio_search
-      POSTGRES_USER: audio_search
-      POSTGRES_PASSWORD: audio_search
-    ports: ["5432:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["6379:6379"]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      retries: 12
+
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda start
+      - --overprovisioned
+      - --smp 1
+      - --memory 512M
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:9092
+    ports: ["9092:9092"]
+    profiles: ["log"]
 
   minio:
     image: minio/minio
@@ -17,23 +57,54 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
     ports: ["9000:9000", "9001:9001"]
-    volumes: ["miniodata:/data"]
+    volumes: ["minio:/data"]
 
-  rabbitmq:
-    image: rabbitmq:3-management
-    ports: ["5672:5672", "15672:15672"]
+  modelsvc:
+    build: .
+    command: ["uvicorn", "modelsvc.main:app", "--host", "0.0.0.0", "--port", "8099"]
+    environment:
+      MODEL_SLOTS: "${MODEL_SLOTS:-2}"
+      OMP_NUM_THREADS: "1"
+    volumes: ["./data:/data", "./:/app"]
+    ports: ["8099:8099"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx;httpx.get('http://localhost:8099/healthz').raise_for_status()"]
+      interval: 3s
+      retries: 20
 
-  api:
-    build: ./api
-    depends_on: [postgres, minio, rabbitmq]
-    ports: ["8000:8000"]
-    env_file: .env
+  worker-celery:
+    <<: *app
+    command: ["celery", "-A", "transports.celery_app", "worker", "-c", "1", "-Q", "steps", "--loglevel", "info"]
+    deploy:
+      replicas: ${WORKERS:-3}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      modelsvc:
+        condition: service_healthy
+    profiles: ["celery"]
 
-  worker:
-    build: ./worker
-    depends_on: [postgres, minio, rabbitmq]
-    env_file: .env
+  worker-log:
+    <<: *app
+    command: ["python", "-m", "transports.log_worker", "0", "lw0"]
+    depends_on:
+      redpanda:
+        condition: service_started
+      modelsvc:
+        condition: service_healthy
+    profiles: ["log"]
+
+  faas-gateway:
+    <<: *app
+    command: ["python", "-m", "transports.faas_gateway"]
+    environment:
+      MAX_INSTANCES: "${WORKERS:-3}"
+      IDLE_TTL: "6"
+      MODEL_URL: http://modelsvc:8099
+      REDIS_URL: redis://redis:6379/0
+      INDEX_DB: /data/index.sqlite
+      TRACE_FILE: /data/trace.jsonl
+    profiles: ["faas"]
 
 volumes:
-  pgdata:
-  miniodata:
+  minio:

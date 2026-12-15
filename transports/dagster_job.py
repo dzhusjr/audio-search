@@ -22,6 +22,8 @@ from dagster import DagsterInstance, In, Nothing, job, op
 from pipeline import steps, store, trace
 
 QUEUE = "dagster:q"
+PROCESSING = "dagster:processing"
+CLAIM_TTL = 10.0          # how long a claimed track may stay unfinished
 TRACK_CFG = {"config_schema": {"track": str, "path": str}}
 
 
@@ -75,6 +77,26 @@ def submit_track(track: str, path: str) -> None:
     store.rds().rpush(QUEUE, json.dumps({"track": track, "path": path}))
 
 
+def reclaim_stale(r, now: float) -> int:
+    """Put back tracks whose worker died holding them. The other transports get
+    this from their broker; here the driver has to do it, so that a comparison
+    of failure behaviour compares Dagster and not my queue."""
+    moved = 0
+    for raw in r.lrange(PROCESSING, 0, -1):
+        try:
+            claimed = json.loads(raw).get("claimed_at", 0)
+        except json.JSONDecodeError:
+            claimed = 0
+        if now - claimed > CLAIM_TTL:
+            if r.lrem(PROCESSING, 1, raw):
+                item = json.loads(raw)
+                item.pop("claimed_at", None)
+                r.rpush(QUEUE, json.dumps(item))
+                trace.emit("reclaimed", track=item.get("track"))
+                moved += 1
+    return moved
+
+
 def work(name: str) -> None:
     os.environ["WORKER_NAME"] = name
     instance = DagsterInstance.get()
@@ -86,18 +108,28 @@ def work(name: str) -> None:
         pass    # not the main thread (only happens in tests)
     trace.emit("consumer_up", worker=name)
     while running["on"]:
-        item = r.blpop(QUEUE, timeout=1)
-        if not item:
+        raw = r.blpop(QUEUE, timeout=1)
+        if not raw:
+            reclaim_stale(r, time.time())
             continue
-        req = json.loads(item[1])
+        req = json.loads(raw[1])
+        claim = json.dumps({**req, "claimed_at": time.time()})
+        r.rpush(PROCESSING, claim)          # held until the run finishes
         t0 = time.perf_counter()
+        ok = False
         try:
-            track_job.execute_in_process(
+            res = track_job.execute_in_process(
                 run_config=run_config(req["track"], req["path"]),
                 instance=instance, raise_on_error=False)
+            ok = res.success
         except Exception as exc:
             trace.emit("failed", track=req["track"], error=type(exc).__name__)
+        if ok:
+            r.lrem(PROCESSING, 1, claim)
+        else:
+            r.lrem(PROCESSING, 1, claim)
             r.rpush(QUEUE, json.dumps(req))
+            trace.emit("retry", track=req["track"], worker=name)
         trace.emit("run_done", track=req["track"], worker=name,
                    dur=round(time.perf_counter() - t0, 4))
     trace.emit("consumer_down", worker=name)

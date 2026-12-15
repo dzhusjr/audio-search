@@ -38,8 +38,9 @@ gets invoked changes.
 ```bash
 make deps                      # or: docker compose --profile celery up
 make tracks                    # generate the test library
-make bench                     # the scenario suite x every transport, writes bench/results/
-make report                    # summary table
+make bench                     # the scenario suite x every transport, 3 runs each
+make aggregate                 # median + observed range per case
+make test                      # the test suite
 ```
 
 With Docker:
@@ -55,6 +56,10 @@ docker compose --profile temporal up   # Temporal server + worker
 `MODEL_SLOTS` sets the concurrency limit of the model service and `WORKERS` the number
 of workers — those two knobs are what the benchmark varies, and the report explains why
 the ratio between them matters more than either one alone.
+
+Every case runs three times and the report quotes the median with the range: on a 2-core box a
+single run is a number, not a measurement, and the first version of this benchmark drew two
+conclusions from outliers that repeats later overturned (`docs/benchmark-report.md` says which).
 
 Temporal is implemented but absent from `bench/results/`: the machine those numbers were
 produced on could not reach the server binary, so the row is left empty rather than guessed.

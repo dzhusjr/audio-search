@@ -109,6 +109,7 @@ def clean_state(workers: int):
     r = store.rds()
     r.delete("faas:q")
     r.delete("dagster:q")
+    r.delete("dagster:processing")
     for p in range(16):
         r.delete(f"steps:p{p}")
         r.delete(f"own:p{p}")
@@ -131,14 +132,15 @@ def child_pids(pid: int) -> list[int]:
 def run_case(transport: str, workers: int, slots: int, n_tracks: int,
              mode: str = "burst", rate: float = 1.0, kill_at: float | None = None,
              timeout: float = 240, tracks: int | None = None,
-             idle_ttl: float | None = None) -> dict:
+             idle_ttl: float | None = None, rep: int = 0) -> dict:
     n_tracks = tracks or n_tracks
     tag = f"{transport}_w{workers}_s{slots}_{mode}"
     if mode != "burst":
         tag += f"{rate:g}"
     tag += f"_n{n_tracks}" + ("_kill" if kill_at else "")
+    run_tag = f"{tag}_r{rep}"
     OUT.mkdir(parents=True, exist_ok=True)
-    trace_file = OUT / f"trace_{tag}.jsonl"
+    trace_file = OUT / f"trace_{run_tag}.jsonl"
     trace_file.unlink(missing_ok=True)
     env = base_env(trace_file, slots, workers)
     if idle_ttl is not None:
@@ -151,7 +153,7 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     store.init_index()
     clean_state(workers)
     procs = Procs()
-    print(f"  ▸ {tag} ...", end="", flush=True)
+    print(f"  ▸ {run_tag} ...", end="", flush=True)
 
     procs.spawn([sys.executable, "-m", "uvicorn", "modelsvc.main:app",
                  "--port", str(MODEL_PORT), "--log-level", "error"], env)
@@ -244,7 +246,8 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     procs.stop()
 
     res = metrics(trace_file, transport, workers, slots, wall, n_tracks, done)
-    res.update(case=tag, mode=mode, killed=bool(kill_at), complete=done >= n_tracks)
+    res.update(case=tag, run_tag=run_tag, rep=rep, mode=mode,
+               killed=bool(kill_at), complete=done >= n_tracks)
     print(f" {wall:5.1f}s  done {done}/{n_tracks}  p95 {res['p95_s']}s  util {res['utilization']}")
     return res
 
@@ -295,6 +298,7 @@ def metrics(trace_file: Path, transport: str, workers: int, slots: int,
         paid = workers * wall
 
     return {
+        "cores": os.cpu_count(),
         "transport": transport, "workers": workers, "model_slots": slots,
         "tracks": n_tracks, "indexed": done,
         "wall_s": round(wall, 2),
@@ -328,6 +332,8 @@ def main():
     ap.add_argument("--tracks", type=int, default=18)
     ap.add_argument("--only", default=None)
     ap.add_argument("--cases", default=None, help="comma separated indices into the suite")
+    ap.add_argument("--repeats", type=int, default=1,
+                    help="run each case this many times; the report takes the median")
     args = ap.parse_args()
 
     transports = args.only.split(",") if args.only else ["celery", "log", "faas", "dagster"]
@@ -340,18 +346,19 @@ def main():
     if path.exists():
         results = json.loads(path.read_text())
 
-    for i in picks:
-        cfg = SUITE[i]
-        print(f"case {i}: {cfg}")
-        for tr in transports:
-            try:
-                r = run_case(tr, n_tracks=args.tracks, **cfg)
-            except Exception as exc:
-                print(f"    !! {tr} failed: {exc}")
-                continue
-            results = [x for x in results if x["case"] != r["case"]]
-            results.append(r)
-            path.write_text(json.dumps(results, indent=1))
+    for rep in range(args.repeats):
+        for i in picks:
+            cfg = SUITE[i]
+            print(f"case {i} (rep {rep + 1}/{args.repeats}): {cfg}")
+            for tr in transports:
+                try:
+                    r = run_case(tr, n_tracks=args.tracks, rep=rep, **cfg)
+                except Exception as exc:
+                    print(f"    !! {tr} failed: {exc}")
+                    continue
+                results = [x for x in results if x.get("run_tag") != r["run_tag"]]
+                results.append(r)
+                path.write_text(json.dumps(results, indent=1))
     print(f"\nwrote {path}")
 
 

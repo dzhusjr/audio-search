@@ -13,8 +13,11 @@ import httpx
 
 from pipeline import store, trace
 
-MODEL_URL = os.environ.get("MODEL_URL", "http://127.0.0.1:8099")
 _client: httpx.Client | None = None
+
+
+def model_url() -> str:
+    return os.environ.get("MODEL_URL", "http://127.0.0.1:8099")
 
 
 def client() -> httpx.Client:
@@ -25,7 +28,7 @@ def client() -> httpx.Client:
 
 
 def call_model(kind: str, **payload) -> dict:
-    r = client().post(f"{MODEL_URL}/infer", json={"kind": kind, **payload})
+    r = client().post(f"{model_url()}/infer", json={"kind": kind, **payload})
     r.raise_for_status()
     body = r.json()
     if "error" in body:

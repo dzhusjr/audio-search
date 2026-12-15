@@ -6,3 +6,5 @@ uvicorn[standard]==0.34.0
 httpx==0.28.1
 dagster>=1.11.3,<1.12
 temporalio>=1.9
+pytest>=8.0
+pytest-timeout>=2.3

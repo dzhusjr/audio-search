@@ -1,0 +1,1662 @@
+{
+ "celery_w2_s2_steady0.1_n6": {
+  "transport": "celery",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "steady",
+  "tracks": 6,
+  "cores": 2,
+  "n": 1,
+  "complete_runs": 1,
+  "median_run_tag": "celery_w2_s2_steady0.1_n6_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 50.79,
+    "lo": 50.79,
+    "hi": 50.79
+   },
+   "throughput_per_min": {
+    "median": 7.1,
+    "lo": 7.1,
+    "hi": 7.1
+   },
+   "p50_s": {
+    "median": 0.76,
+    "lo": 0.76,
+    "hi": 0.76
+   },
+   "p95_s": {
+    "median": 1.22,
+    "lo": 1.22,
+    "hi": 1.22
+   },
+   "max_s": {
+    "median": 1.22,
+    "lo": 1.22,
+    "hi": 1.22
+   },
+   "paid_s": {
+    "median": 101.6,
+    "lo": 101.6,
+    "hi": 101.6
+   },
+   "idle_s": {
+    "median": 96.8,
+    "lo": 96.8,
+    "hi": 96.8
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 4.8,
+    "lo": 4.8,
+    "hi": 4.8
+   },
+   "utilization": {
+    "median": 0.05,
+    "lo": 0.05,
+    "hi": 0.05
+   },
+   "efficiency": {
+    "median": 0.05,
+    "lo": 0.05,
+    "hi": 0.05
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 6,
+    "lo": 6,
+    "hi": 6
+   }
+  }
+ },
+ "log_w2_s2_steady0.1_n6": {
+  "transport": "log",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "steady",
+  "tracks": 6,
+  "cores": 2,
+  "n": 1,
+  "complete_runs": 1,
+  "median_run_tag": "log_w2_s2_steady0.1_n6_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 50.76,
+    "lo": 50.76,
+    "hi": 50.76
+   },
+   "throughput_per_min": {
+    "median": 7.1,
+    "lo": 7.1,
+    "hi": 7.1
+   },
+   "p50_s": {
+    "median": 0.81,
+    "lo": 0.81,
+    "hi": 0.81
+   },
+   "p95_s": {
+    "median": 1.22,
+    "lo": 1.22,
+    "hi": 1.22
+   },
+   "max_s": {
+    "median": 1.22,
+    "lo": 1.22,
+    "hi": 1.22
+   },
+   "paid_s": {
+    "median": 101.5,
+    "lo": 101.5,
+    "hi": 101.5
+   },
+   "idle_s": {
+    "median": 96.8,
+    "lo": 96.8,
+    "hi": 96.8
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 4.7,
+    "lo": 4.7,
+    "hi": 4.7
+   },
+   "utilization": {
+    "median": 0.05,
+    "lo": 0.05,
+    "hi": 0.05
+   },
+   "efficiency": {
+    "median": 0.05,
+    "lo": 0.05,
+    "hi": 0.05
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 6,
+    "lo": 6,
+    "hi": 6
+   }
+  }
+ },
+ "faas_w2_s2_steady0.1_n6": {
+  "transport": "faas",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "steady",
+  "tracks": 6,
+  "cores": 2,
+  "n": 1,
+  "complete_runs": 1,
+  "median_run_tag": "faas_w2_s2_steady0.1_n6_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 51.01,
+    "lo": 51.01,
+    "hi": 51.01
+   },
+   "throughput_per_min": {
+    "median": 7.1,
+    "lo": 7.1,
+    "hi": 7.1
+   },
+   "p50_s": {
+    "median": 1.03,
+    "lo": 1.03,
+    "hi": 1.03
+   },
+   "p95_s": {
+    "median": 1.48,
+    "lo": 1.48,
+    "hi": 1.48
+   },
+   "max_s": {
+    "median": 1.48,
+    "lo": 1.48,
+    "hi": 1.48
+   },
+   "paid_s": {
+    "median": 50.7,
+    "lo": 50.7,
+    "hi": 50.7
+   },
+   "idle_s": {
+    "median": 45.9,
+    "lo": 45.9,
+    "hi": 45.9
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 4.8,
+    "lo": 4.8,
+    "hi": 4.8
+   },
+   "utilization": {
+    "median": 0.1,
+    "lo": 0.1,
+    "hi": 0.1
+   },
+   "efficiency": {
+    "median": 0.1,
+    "lo": 0.1,
+    "hi": 0.1
+   },
+   "cold_starts": {
+    "median": 12,
+    "lo": 12,
+    "hi": 12
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 6,
+    "lo": 6,
+    "hi": 6
+   }
+  }
+ },
+ "dagster_w2_s2_steady0.1_n6": {
+  "transport": "dagster",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "steady",
+  "tracks": 6,
+  "cores": 2,
+  "n": 1,
+  "complete_runs": 1,
+  "median_run_tag": "dagster_w2_s2_steady0.1_n6_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 51.01,
+    "lo": 51.01,
+    "hi": 51.01
+   },
+   "throughput_per_min": {
+    "median": 7.1,
+    "lo": 7.1,
+    "hi": 7.1
+   },
+   "p50_s": {
+    "median": 0.99,
+    "lo": 0.99,
+    "hi": 0.99
+   },
+   "p95_s": {
+    "median": 1.53,
+    "lo": 1.53,
+    "hi": 1.53
+   },
+   "max_s": {
+    "median": 1.53,
+    "lo": 1.53,
+    "hi": 1.53
+   },
+   "paid_s": {
+    "median": 102.0,
+    "lo": 102.0,
+    "hi": 102.0
+   },
+   "idle_s": {
+    "median": 97.3,
+    "lo": 97.3,
+    "hi": 97.3
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 4.7,
+    "lo": 4.7,
+    "hi": 4.7
+   },
+   "utilization": {
+    "median": 0.05,
+    "lo": 0.05,
+    "hi": 0.05
+   },
+   "efficiency": {
+    "median": 0.05,
+    "lo": 0.05,
+    "hi": 0.05
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 6,
+    "lo": 6,
+    "hi": 6
+   }
+  }
+ },
+ "celery_w2_s2_burst_n24": {
+  "transport": "celery",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "celery_w2_s2_burst_n24_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 12.36,
+    "lo": 12.08,
+    "hi": 12.59
+   },
+   "throughput_per_min": {
+    "median": 116.5,
+    "lo": 114.3,
+    "hi": 119.2
+   },
+   "p50_s": {
+    "median": 11.87,
+    "lo": 11.64,
+    "hi": 12.05
+   },
+   "p95_s": {
+    "median": 11.89,
+    "lo": 11.65,
+    "hi": 12.07
+   },
+   "max_s": {
+    "median": 12.15,
+    "lo": 12.0,
+    "hi": 12.34
+   },
+   "paid_s": {
+    "median": 24.7,
+    "lo": 24.2,
+    "hi": 25.2
+   },
+   "idle_s": {
+    "median": 0.8,
+    "lo": 0.7,
+    "hi": 0.9
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 23.9,
+    "lo": 23.5,
+    "hi": 24.3
+   },
+   "utilization": {
+    "median": 0.97,
+    "lo": 0.96,
+    "hi": 0.97
+   },
+   "efficiency": {
+    "median": 0.97,
+    "lo": 0.96,
+    "hi": 0.97
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "log_w2_s2_burst_n24": {
+  "transport": "log",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "log_w2_s2_burst_n24_r1",
+  "metrics": {
+   "wall_s": {
+    "median": 12.56,
+    "lo": 12.31,
+    "hi": 12.56
+   },
+   "throughput_per_min": {
+    "median": 114.7,
+    "lo": 114.6,
+    "hi": 117.0
+   },
+   "p50_s": {
+    "median": 12.39,
+    "lo": 12.16,
+    "hi": 12.39
+   },
+   "p95_s": {
+    "median": 12.41,
+    "lo": 12.16,
+    "hi": 12.41
+   },
+   "max_s": {
+    "median": 12.41,
+    "lo": 12.17,
+    "hi": 12.41
+   },
+   "paid_s": {
+    "median": 25.1,
+    "lo": 24.6,
+    "hi": 25.1
+   },
+   "idle_s": {
+    "median": 1.3,
+    "lo": 1.1,
+    "hi": 1.3
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 23.8,
+    "lo": 23.6,
+    "hi": 23.9
+   },
+   "utilization": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.96
+   },
+   "efficiency": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.96
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "faas_w2_s2_burst_n24": {
+  "transport": "faas",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "faas_w2_s2_burst_n24_r1",
+  "metrics": {
+   "wall_s": {
+    "median": 13.3,
+    "lo": 13.06,
+    "hi": 13.31
+   },
+   "throughput_per_min": {
+    "median": 108.2,
+    "lo": 108.2,
+    "hi": 110.3
+   },
+   "p50_s": {
+    "median": 12.92,
+    "lo": 12.8,
+    "hi": 13.11
+   },
+   "p95_s": {
+    "median": 13.03,
+    "lo": 12.9,
+    "hi": 13.21
+   },
+   "max_s": {
+    "median": 13.05,
+    "lo": 12.93,
+    "hi": 13.24
+   },
+   "paid_s": {
+    "median": 25.3,
+    "lo": 25.0,
+    "hi": 25.6
+   },
+   "idle_s": {
+    "median": 1.3,
+    "lo": 1.3,
+    "hi": 1.4
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 23.9,
+    "lo": 23.7,
+    "hi": 24.2
+   },
+   "utilization": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.95
+   },
+   "efficiency": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.95
+   },
+   "cold_starts": {
+    "median": 2,
+    "lo": 2,
+    "hi": 2
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "dagster_w2_s2_burst_n24": {
+  "transport": "dagster",
+  "workers": 2,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "dagster_w2_s2_burst_n24_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 16.08,
+    "lo": 15.82,
+    "hi": 16.8
+   },
+   "throughput_per_min": {
+    "median": 89.6,
+    "lo": 85.7,
+    "hi": 91.0
+   },
+   "p50_s": {
+    "median": 7.58,
+    "lo": 7.51,
+    "hi": 8.03
+   },
+   "p95_s": {
+    "median": 15.18,
+    "lo": 15.14,
+    "hi": 15.56
+   },
+   "max_s": {
+    "median": 15.9,
+    "lo": 15.76,
+    "hi": 16.3
+   },
+   "paid_s": {
+    "median": 32.2,
+    "lo": 31.6,
+    "hi": 33.6
+   },
+   "idle_s": {
+    "median": 7.4,
+    "lo": 7.0,
+    "hi": 8.4
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 24.8,
+    "lo": 24.6,
+    "hi": 25.2
+   },
+   "utilization": {
+    "median": 0.77,
+    "lo": 0.75,
+    "hi": 0.78
+   },
+   "efficiency": {
+    "median": 0.77,
+    "lo": 0.75,
+    "hi": 0.78
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "celery_w4_s2_burst_n24": {
+  "transport": "celery",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "celery_w4_s2_burst_n24_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 12.13,
+    "lo": 12.12,
+    "hi": 12.89
+   },
+   "throughput_per_min": {
+    "median": 118.7,
+    "lo": 111.7,
+    "hi": 118.8
+   },
+   "p50_s": {
+    "median": 11.97,
+    "lo": 11.78,
+    "hi": 12.31
+   },
+   "p95_s": {
+    "median": 11.99,
+    "lo": 11.8,
+    "hi": 12.33
+   },
+   "max_s": {
+    "median": 12.01,
+    "lo": 12.01,
+    "hi": 12.64
+   },
+   "paid_s": {
+    "median": 48.5,
+    "lo": 48.5,
+    "hi": 51.6
+   },
+   "idle_s": {
+    "median": 1.3,
+    "lo": 0.7,
+    "hi": 2.1
+   },
+   "blocked_s": {
+    "median": 23.1,
+    "lo": 22.8,
+    "hi": 23.7
+   },
+   "effective_s": {
+    "median": 24.7,
+    "lo": 24.5,
+    "hi": 25.7
+   },
+   "utilization": {
+    "median": 0.97,
+    "lo": 0.96,
+    "hi": 0.98
+   },
+   "efficiency": {
+    "median": 0.5,
+    "lo": 0.5,
+    "hi": 0.51
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "log_w4_s2_burst_n24": {
+  "transport": "log",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "log_w4_s2_burst_n24_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 12.07,
+    "lo": 12.07,
+    "hi": 12.57
+   },
+   "throughput_per_min": {
+    "median": 119.3,
+    "lo": 114.6,
+    "hi": 119.3
+   },
+   "p50_s": {
+    "median": 11.82,
+    "lo": 11.27,
+    "hi": 11.96
+   },
+   "p95_s": {
+    "median": 12.01,
+    "lo": 11.98,
+    "hi": 12.43
+   },
+   "max_s": {
+    "median": 12.01,
+    "lo": 11.98,
+    "hi": 12.43
+   },
+   "paid_s": {
+    "median": 48.3,
+    "lo": 48.3,
+    "hi": 50.3
+   },
+   "idle_s": {
+    "median": 0.8,
+    "lo": 0.5,
+    "hi": 4.1
+   },
+   "blocked_s": {
+    "median": 23.1,
+    "lo": 22.0,
+    "hi": 23.4
+   },
+   "effective_s": {
+    "median": 24.3,
+    "lo": 24.2,
+    "hi": 24.4
+   },
+   "utilization": {
+    "median": 0.98,
+    "lo": 0.92,
+    "hi": 0.99
+   },
+   "efficiency": {
+    "median": 0.5,
+    "lo": 0.48,
+    "hi": 0.51
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "faas_w4_s2_burst_n24": {
+  "transport": "faas",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "faas_w4_s2_burst_n24_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 13.07,
+    "lo": 13.06,
+    "hi": 13.58
+   },
+   "throughput_per_min": {
+    "median": 110.2,
+    "lo": 106.1,
+    "hi": 110.2
+   },
+   "p50_s": {
+    "median": 12.54,
+    "lo": 12.51,
+    "hi": 13.13
+   },
+   "p95_s": {
+    "median": 12.61,
+    "lo": 12.58,
+    "hi": 13.21
+   },
+   "max_s": {
+    "median": 12.83,
+    "lo": 12.8,
+    "hi": 13.42
+   },
+   "paid_s": {
+    "median": 48.4,
+    "lo": 48.2,
+    "hi": 50.7
+   },
+   "idle_s": {
+    "median": 2.6,
+    "lo": 2.6,
+    "hi": 2.7
+   },
+   "blocked_s": {
+    "median": 21.5,
+    "lo": 21.4,
+    "hi": 22.6
+   },
+   "effective_s": {
+    "median": 24.3,
+    "lo": 24.2,
+    "hi": 25.4
+   },
+   "utilization": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.95
+   },
+   "efficiency": {
+    "median": 0.5,
+    "lo": 0.5,
+    "hi": 0.5
+   },
+   "cold_starts": {
+    "median": 4,
+    "lo": 4,
+    "hi": 4
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "dagster_w4_s2_burst_n24": {
+  "transport": "dagster",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "dagster_w4_s2_burst_n24_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 15.33,
+    "lo": 14.83,
+    "hi": 15.58
+   },
+   "throughput_per_min": {
+    "median": 93.9,
+    "lo": 92.4,
+    "hi": 97.1
+   },
+   "p50_s": {
+    "median": 7.57,
+    "lo": 7.51,
+    "hi": 7.74
+   },
+   "p95_s": {
+    "median": 14.68,
+    "lo": 14.33,
+    "hi": 14.85
+   },
+   "max_s": {
+    "median": 15.12,
+    "lo": 14.6,
+    "hi": 15.37
+   },
+   "paid_s": {
+    "median": 61.3,
+    "lo": 59.3,
+    "hi": 62.3
+   },
+   "idle_s": {
+    "median": 14.1,
+    "lo": 13.4,
+    "hi": 14.3
+   },
+   "blocked_s": {
+    "median": 18.4,
+    "lo": 18.0,
+    "hi": 19.8
+   },
+   "effective_s": {
+    "median": 28.2,
+    "lo": 27.9,
+    "hi": 28.7
+   },
+   "utilization": {
+    "median": 0.77,
+    "lo": 0.77,
+    "hi": 0.77
+   },
+   "efficiency": {
+    "median": 0.47,
+    "lo": 0.45,
+    "hi": 0.47
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "celery_w4_s4_burst_n24": {
+  "transport": "celery",
+  "workers": 4,
+  "model_slots": 4,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "celery_w4_s4_burst_n24_r1",
+  "metrics": {
+   "wall_s": {
+    "median": 12.65,
+    "lo": 12.63,
+    "hi": 12.88
+   },
+   "throughput_per_min": {
+    "median": 113.9,
+    "lo": 111.8,
+    "hi": 114.0
+   },
+   "p50_s": {
+    "median": 12.09,
+    "lo": 11.93,
+    "hi": 12.27
+   },
+   "p95_s": {
+    "median": 12.17,
+    "lo": 12.08,
+    "hi": 12.5
+   },
+   "max_s": {
+    "median": 12.49,
+    "lo": 12.36,
+    "hi": 12.74
+   },
+   "paid_s": {
+    "median": 50.6,
+    "lo": 50.5,
+    "hi": 51.5
+   },
+   "idle_s": {
+    "median": 1.8,
+    "lo": 1.8,
+    "hi": 2.3
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 48.7,
+    "lo": 48.3,
+    "hi": 49.7
+   },
+   "utilization": {
+    "median": 0.96,
+    "lo": 0.95,
+    "hi": 0.97
+   },
+   "efficiency": {
+    "median": 0.96,
+    "lo": 0.95,
+    "hi": 0.97
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "log_w4_s4_burst_n24": {
+  "transport": "log",
+  "workers": 4,
+  "model_slots": 4,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "log_w4_s4_burst_n24_r1",
+  "metrics": {
+   "wall_s": {
+    "median": 14.09,
+    "lo": 12.85,
+    "hi": 14.6
+   },
+   "throughput_per_min": {
+    "median": 102.2,
+    "lo": 98.6,
+    "hi": 112.1
+   },
+   "p50_s": {
+    "median": 12.25,
+    "lo": 11.67,
+    "hi": 12.94
+   },
+   "p95_s": {
+    "median": 13.96,
+    "lo": 12.6,
+    "hi": 14.34
+   },
+   "max_s": {
+    "median": 13.96,
+    "lo": 12.6,
+    "hi": 14.34
+   },
+   "paid_s": {
+    "median": 56.4,
+    "lo": 51.4,
+    "hi": 58.4
+   },
+   "idle_s": {
+    "median": 9.7,
+    "lo": 6.1,
+    "hi": 9.9
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 46.5,
+    "lo": 45.2,
+    "hi": 48.7
+   },
+   "utilization": {
+    "median": 0.83,
+    "lo": 0.82,
+    "hi": 0.88
+   },
+   "efficiency": {
+    "median": 0.83,
+    "lo": 0.82,
+    "hi": 0.88
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "faas_w4_s4_burst_n24": {
+  "transport": "faas",
+  "workers": 4,
+  "model_slots": 4,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "faas_w4_s4_burst_n24_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 13.09,
+    "lo": 13.08,
+    "hi": 13.1
+   },
+   "throughput_per_min": {
+    "median": 110.0,
+    "lo": 109.9,
+    "hi": 110.1
+   },
+   "p50_s": {
+    "median": 12.79,
+    "lo": 12.75,
+    "hi": 12.84
+   },
+   "p95_s": {
+    "median": 12.86,
+    "lo": 12.84,
+    "hi": 12.92
+   },
+   "max_s": {
+    "median": 12.96,
+    "lo": 12.86,
+    "hi": 13.01
+   },
+   "paid_s": {
+    "median": 48.9,
+    "lo": 48.6,
+    "hi": 49.1
+   },
+   "idle_s": {
+    "median": 2.4,
+    "lo": 1.9,
+    "hi": 2.4
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 46.6,
+    "lo": 46.5,
+    "hi": 46.8
+   },
+   "utilization": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.96
+   },
+   "efficiency": {
+    "median": 0.95,
+    "lo": 0.95,
+    "hi": 0.96
+   },
+   "cold_starts": {
+    "median": 4,
+    "lo": 4,
+    "hi": 4
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "dagster_w4_s4_burst_n24": {
+  "transport": "dagster",
+  "workers": 4,
+  "model_slots": 4,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "dagster_w4_s4_burst_n24_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 15.11,
+    "lo": 15.1,
+    "hi": 15.36
+   },
+   "throughput_per_min": {
+    "median": 95.3,
+    "lo": 93.8,
+    "hi": 95.3
+   },
+   "p50_s": {
+    "median": 7.89,
+    "lo": 7.84,
+    "hi": 7.96
+   },
+   "p95_s": {
+    "median": 14.89,
+    "lo": 14.68,
+    "hi": 15.01
+   },
+   "max_s": {
+    "median": 15.05,
+    "lo": 14.85,
+    "hi": 15.14
+   },
+   "paid_s": {
+    "median": 60.4,
+    "lo": 60.4,
+    "hi": 61.4
+   },
+   "idle_s": {
+    "median": 13.8,
+    "lo": 13.8,
+    "hi": 14.0
+   },
+   "blocked_s": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "effective_s": {
+    "median": 46.6,
+    "lo": 46.4,
+    "hi": 47.6
+   },
+   "utilization": {
+    "median": 0.77,
+    "lo": 0.77,
+    "hi": 0.78
+   },
+   "efficiency": {
+    "median": 0.77,
+    "lo": 0.77,
+    "hi": 0.78
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "celery_w4_s2_burst_n24_kill": {
+  "transport": "celery",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "celery_w4_s2_burst_n24_kill_r0",
+  "metrics": {
+   "wall_s": {
+    "median": 12.86,
+    "lo": 12.85,
+    "hi": 13.85
+   },
+   "throughput_per_min": {
+    "median": 111.9,
+    "lo": 104.0,
+    "hi": 112.1
+   },
+   "p50_s": {
+    "median": 12.56,
+    "lo": 12.28,
+    "hi": 13.21
+   },
+   "p95_s": {
+    "median": 12.57,
+    "lo": 12.29,
+    "hi": 13.21
+   },
+   "max_s": {
+    "median": 12.65,
+    "lo": 12.59,
+    "hi": 13.57
+   },
+   "paid_s": {
+    "median": 51.5,
+    "lo": 51.4,
+    "hi": 55.4
+   },
+   "idle_s": {
+    "median": 10.2,
+    "lo": 9.6,
+    "hi": 10.6
+   },
+   "blocked_s": {
+    "median": 17.2,
+    "lo": 16.8,
+    "hi": 20.4
+   },
+   "effective_s": {
+    "median": 24.4,
+    "lo": 24.4,
+    "hi": 24.6
+   },
+   "utilization": {
+    "median": 0.81,
+    "lo": 0.8,
+    "hi": 0.81
+   },
+   "efficiency": {
+    "median": 0.47,
+    "lo": 0.44,
+    "hi": 0.48
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "log_w4_s2_burst_n24_kill": {
+  "transport": "log",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "log_w4_s2_burst_n24_kill_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 14.07,
+    "lo": 13.83,
+    "hi": 14.08
+   },
+   "throughput_per_min": {
+    "median": 102.4,
+    "lo": 102.3,
+    "hi": 104.1
+   },
+   "p50_s": {
+    "median": 10.98,
+    "lo": 10.53,
+    "hi": 11.58
+   },
+   "p95_s": {
+    "median": 13.88,
+    "lo": 13.7,
+    "hi": 13.99
+   },
+   "max_s": {
+    "median": 13.88,
+    "lo": 13.7,
+    "hi": 13.99
+   },
+   "paid_s": {
+    "median": 56.3,
+    "lo": 55.3,
+    "hi": 56.3
+   },
+   "idle_s": {
+    "median": 17.4,
+    "lo": 16.5,
+    "hi": 18.1
+   },
+   "blocked_s": {
+    "median": 14.1,
+    "lo": 14.0,
+    "hi": 14.3
+   },
+   "effective_s": {
+    "median": 24.5,
+    "lo": 24.2,
+    "hi": 24.8
+   },
+   "utilization": {
+    "median": 0.69,
+    "lo": 0.68,
+    "hi": 0.7
+   },
+   "efficiency": {
+    "median": 0.44,
+    "lo": 0.43,
+    "hi": 0.44
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "faas_w4_s2_burst_n24_kill": {
+  "transport": "faas",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "faas_w4_s2_burst_n24_kill_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 13.06,
+    "lo": 13.06,
+    "hi": 13.57
+   },
+   "throughput_per_min": {
+    "median": 110.2,
+    "lo": 106.1,
+    "hi": 110.3
+   },
+   "p50_s": {
+    "median": 12.91,
+    "lo": 12.86,
+    "hi": 13.16
+   },
+   "p95_s": {
+    "median": 12.97,
+    "lo": 12.92,
+    "hi": 13.23
+   },
+   "max_s": {
+    "median": 13.02,
+    "lo": 12.93,
+    "hi": 13.33
+   },
+   "paid_s": {
+    "median": 56.6,
+    "lo": 56.2,
+    "hi": 58.2
+   },
+   "idle_s": {
+    "median": 10.2,
+    "lo": 9.8,
+    "hi": 10.7
+   },
+   "blocked_s": {
+    "median": 21.7,
+    "lo": 21.7,
+    "hi": 22.1
+   },
+   "effective_s": {
+    "median": 24.7,
+    "lo": 24.7,
+    "hi": 25.4
+   },
+   "utilization": {
+    "median": 0.82,
+    "lo": 0.82,
+    "hi": 0.82
+   },
+   "efficiency": {
+    "median": 0.44,
+    "lo": 0.44,
+    "hi": 0.44
+   },
+   "cold_starts": {
+    "median": 5,
+    "lo": 5,
+    "hi": 5
+   },
+   "retries": {
+    "median": 1,
+    "lo": 1,
+    "hi": 1
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ },
+ "dagster_w4_s2_burst_n24_kill": {
+  "transport": "dagster",
+  "workers": 4,
+  "model_slots": 2,
+  "mode": "burst",
+  "tracks": 24,
+  "cores": 2,
+  "n": 3,
+  "complete_runs": 3,
+  "median_run_tag": "dagster_w4_s2_burst_n24_kill_r2",
+  "metrics": {
+   "wall_s": {
+    "median": 16.6,
+    "lo": 16.33,
+    "hi": 17.08
+   },
+   "throughput_per_min": {
+    "median": 86.8,
+    "lo": 84.3,
+    "hi": 88.2
+   },
+   "p50_s": {
+    "median": 8.43,
+    "lo": 8.18,
+    "hi": 9.21
+   },
+   "p95_s": {
+    "median": 14.6,
+    "lo": 14.47,
+    "hi": 15.22
+   },
+   "max_s": {
+    "median": 16.45,
+    "lo": 16.22,
+    "hi": 16.93
+   },
+   "paid_s": {
+    "median": 66.4,
+    "lo": 65.3,
+    "hi": 68.3
+   },
+   "idle_s": {
+    "median": 27.8,
+    "lo": 27.5,
+    "hi": 28.3
+   },
+   "blocked_s": {
+    "median": 11.5,
+    "lo": 10.2,
+    "hi": 13.5
+   },
+   "effective_s": {
+    "median": 27.1,
+    "lo": 26.6,
+    "hi": 27.6
+   },
+   "utilization": {
+    "median": 0.58,
+    "lo": 0.58,
+    "hi": 0.59
+   },
+   "efficiency": {
+    "median": 0.41,
+    "lo": 0.39,
+    "hi": 0.42
+   },
+   "cold_starts": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "retries": {
+    "median": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "indexed": {
+    "median": 24,
+    "lo": 24,
+    "hi": 24
+   }
+  }
+ }
+}

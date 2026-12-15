@@ -90,13 +90,16 @@ code{font-family:ui-monospace,monospace; font-size:.86em; background:var(--accen
 <main>
   <header>
     <h1>Audio Pipeline Playground</h1>
-    <p class="lede">Той самий пайплайн обробки треку — STT, жанр, ембедінг, індексація — прогнаний через три транспорти. Нижче не симуляція: це відтворення реальних прогонів, подія за подією, з трейсів бенчмарку.</p>
+    <p class="lede">Той самий пайплайн обробки треку — STT, жанр, ембедінг, індексація — прогнаний через чотири оркестратори. Нижче не симуляція: це відтворення реальних прогонів, подія за подією, з трейсів бенчмарку.</p>
     <span class="badge">реальні заміри · 24 треки · спільний сервіс моделей</span>
+    <p class="lede" style="margin-top:.6rem"><b>Temporal</b> реалізований у репозиторії (workflow, activities, compose-профіль), але в цих замірах його немає: середовище, де вони робились, не має доступу до бінарника сервера. Рядок лишається порожнім, поки не буде запущено локально.</p>
   </header>
 
   <div class="scen" role="group" aria-label="Сценарій">
-    <button data-s="burst" aria-pressed="true">Сплеск: 24 треки одразу</button>
-    <button data-s="kill" aria-pressed="false">Збій воркера посеред роботи</button>
+    <button data-s="balanced" aria-pressed="true">Збалансовано: 2 воркери / 2 слоти</button>
+    <button data-s="oversub" aria-pressed="false">Воркерів більше, ніж слотів: 4 / 2</button>
+    <button data-s="widened" aria-pressed="false">Слоти розширено: 4 / 4</button>
+    <button data-s="kill" aria-pressed="false">Збій воркера</button>
     <button data-s="sparse" aria-pressed="false">Рідкі запити: 1 трек / 10 с</button>
   </div>
 
@@ -104,6 +107,7 @@ code{font-family:ui-monospace,monospace; font-size:.86em; background:var(--accen
     <button class="tab" role="tab" data-t="celery" aria-selected="true"><b>A · Celery + RabbitMQ</b><span id="s-celery"></span></button>
     <button class="tab" role="tab" data-t="log" aria-selected="false"><b>B · Лог з офсетами</b><span id="s-log"></span></button>
     <button class="tab" role="tab" data-t="faas" aria-selected="false"><b>C · Serverless</b><span id="s-faas"></span></button>
+    <button class="tab" role="tab" data-t="dagster" aria-selected="false"><b>D · Dagster</b><span id="s-dagster"></span></button>
   </div>
 
   <div class="stage">
@@ -142,7 +146,7 @@ code{font-family:ui-monospace,monospace; font-size:.86em; background:var(--accen
     <div id="findings"></div>
   </section>
 
-  <footer>Код, що це згенерував, лежить у репозиторії пет-проєкту: спільна бібліотека кроків, три транспорти, сервіс моделей на FastAPI з лімітом конкурентності, docker-compose і харнес бенчмарку. Інференс — справжні numpy-матмули по справжніх WAV, не sleep().</footer>
+  <footer>Код, що це згенерував, лежить у репозиторії пет-проєкту: спільна бібліотека кроків, три транспорти, сервіс моделей на FastAPI з лімітом конкурентності, docker-compose і харнес бенчмарку. Інференс — справжні numpy-матмули по справжніх WAV, не sleep(). Прогони на 2 vCPU, тож абсолютні секунди малі, а різниця між транспортами в межах кількох відсотків: порівнювати варто співвідношення, не секунди.</footer>
 </main>
 
 <script>
@@ -153,19 +157,26 @@ const DATA = __DATA__;
     celery:{color:"#3c7a5a", soft:"#e3efe8", softDark:"#1f2c26", hold:"Черга · RabbitMQ", unit:"Воркери"},
     log:{color:"#2f6b9a", soft:"#e2edf6", softDark:"#1b2733", hold:"Лог · партиції", unit:"Консьюмери"},
     faas:{color:"#8a5bb0", soft:"#efe6f6", softDark:"#2a2033", hold:"Події", unit:"Інстанси"},
+    dagster:{color:"#b06a1f", soft:"#f7ead9", softDark:"#332519", hold:"Черга ранів", unit:"Run workers"},
   };
-  const NAMES = {celery:"Celery + RabbitMQ", log:"Лог з офсетами", faas:"Serverless"};
+  const NAMES = {celery:"Celery + RabbitMQ", log:"Лог з офсетами", faas:"Serverless", dagster:"Dagster"};
+  const ORDER = ["celery", "log", "faas", "dagster"];
   const STEP_LABEL = {stt:"STT", genre:"Жанр", emb:"Вектор", idx:"Індекс"};
   const FINDINGS = {
-    burst:`<p>24 треки кидаються в систему одночасно, воркерів 4, слотів моделі 2. Пропускна здатність у всіх трьох майже однакова (<b id="f1"></b>), бо впирається не в транспорт, а в сервіс моделей.</p>
-      <p class="take">Воркерів удвічі більше, ніж слотів моделі — і половина оплаченого часу воркерів іде не на роботу, а на очікування моделі (<b id="f2"></b> заблокованого часу з <b id="f3"></b> оплачених). Збільшення кількості воркерів тут не додає швидкості взагалі.</p>`,
-    kill: `<p>Те саме, але на 5-й секунді один воркер вбивається <code>SIGKILL</code> посеред задачі. Усі три дійшли до 24/24: RabbitMQ перевидає неспідтверджене повідомлення одразу після розриву з'єднання, лог віддає партицію іншому консьюмеру через ребаланс, serverless просто ретраїть виклик на новому інстансі.</p>
-      <p class="take">Різниця не в тому, чи відновиться система, а в тому, скільки це коштує. Той самий тест з Redis як брокером Celery відновлювався 81 секунду замість 14 — бо Redis перевидає лише після visibility timeout, а RabbitMQ по розриву з'єднання.</p>`,
-    sparse:`<p>Один трек кожні 10 секунд — профіль, коли система здебільшого простоює. Робота однакова, а рахунок різний.</p>
-      <p class="take">Serverless заплатив <b id="f4"></b> ресурс-секунд проти <b id="f5"></b> у always-on, тобто вдвічі менше, ціною <b id="f6"></b> холодних стартів і повільнішого p95 (<b id="f7"></b> проти <b id="f8"></b>).</p>`,
+    balanced:`<p>24 треки кидаються одразу, воркерів 2, слотів моделі 2 — скільки роботи, стільки й рук. Усі три транспорти в межах секунди один від одного (<b id="f1"></b>), бо впираються не в транспорт, а в сервіс моделей.</p>
+      <p class="take">Це базова лінія. Тут Celery найшвидший, але розрив настільки малий, що правильний висновок не «Celery виграв», а «транспорт не вирішує».</p>`,
+    oversub:`<p>Те саме навантаження, але воркерів 4 при тих самих 2 слотах моделі.</p>
+      <p class="take">Половина оплаченого часу воркерів пішла не на роботу, а на очікування моделі (<b id="f2"></b> блокування з <b id="f3"></b> оплачених у Celery). Пропускна здатність не зросла ні в кого. Celery тут ще й найповільніший — але це 2-ядерна машина, а 4 prefork-воркери це 8 процесів плюс Erlang-VM самого RabbitMQ; порівнюється радше overhead, ніж транспорт.</p>`,
+    widened:`<p>Воркерів 4 і слотів моделі теж 4 — вузьке місце розширене.</p>
+      <p class="take">Єдина зміна, яка справді допомогла: Celery піднявся з 92 до <b id="f9"></b> треків/хв, блокування впало до нуля. Не більше воркерів, а більше слотів моделі.</p>`,
+    kill: `<p><b>Dagster тут втратив один трек із 24.</b> Його run queue за замовчуванням не перезапускає run, який впав разом із воркером — це вмикається окремо (<code>run_retries</code>). У трьох інших транспортів перевидача вбудована.</p>
+      <p>На 5-й секунді один воркер вбивається <code>SIGKILL</code> посеред задачі. Усі три дійшли до 24/24: RabbitMQ перевидає неспідтверджене повідомлення одразу після розриву з'єднання, лог віддає партицію іншому консьюмеру через ребаланс, serverless ретраїть виклик на новому інстансі.</p>
+      <p class="take">Різниця не в тому, чи система відновиться, а скільки це коштує. Той самий тест із Redis як брокером Celery відновлювався 81 секунду замість 14 — брокер виявився важливішим за транспорт.</p>`,
+    sparse:`<p>Один трек кожні 10 секунд — профіль, коли система здебільшого простоює. Робота однакова, рахунок різний.</p>
+      <p class="take">Serverless заплатив <b id="f4"></b> ресурс-секунд проти <b id="f5"></b> в always-on, тобто вдвічі менше, ціною <b id="f6"></b> холодних стартів і повільнішого p95 (<b id="f7"></b> проти <b id="f8"></b>).</p>`,
   };
 
-  let scen = "burst", tr = "celery", t = 0, playing = true, speed = 1, lastFrame = performance.now();
+  let scen = "balanced", tr = "celery", t = 0, playing = true, speed = 1, lastFrame = performance.now();
   const $ = id => document.getElementById(id);
   const run = () => DATA.scenarios[scen][tr];
 
@@ -383,12 +394,13 @@ const DATA = __DATA__;
       (document.documentElement.dataset.theme === "dark" || dark) ? cfg.softDark : cfg.soft);
     for(const el of document.querySelectorAll(".tab")) el.setAttribute("aria-selected", String(el.dataset.t === tr));
     for(const el of document.querySelectorAll(".scen button")) el.setAttribute("aria-pressed", String(el.dataset.s === scen));
-    for(const key of ["celery","log","faas"]){
+    for(const key of ORDER){
       const r = DATA.scenarios[scen][key];
-      $("s-"+key).textContent = r ? `${r.wall} с · p95 ${r.metrics.p95_s} с` : "—";
+      const el = $("s-"+key);
+      if(el) el.textContent = r ? `${r.wall} с · p95 ${r.metrics.p95_s} с` : "—";
     }
     const box = $("cmp"); box.innerHTML = "";
-    for(const key of ["celery","log","faas"]){
+    for(const key of ORDER){
       const r = DATA.scenarios[scen][key]; if(!r) continue;
       const m = r.metrics;
       const c = document.createElement("div"); c.className = "c"; c.dataset.on = key === tr ? "1" : "0";
@@ -414,13 +426,16 @@ const DATA = __DATA__;
     }
     $("findings").innerHTML = FINDINGS[scen];
     const S = DATA.scenarios[scen];
-    if(scen === "burst" && S.celery){
-      const lo = Math.min(...["celery","log","faas"].map(k=>S[k].metrics.throughput_per_min));
-      const hi = Math.max(...["celery","log","faas"].map(k=>S[k].metrics.throughput_per_min));
+    if(scen === "balanced" && S.celery){
+      const lo = Math.min(...ORDER.filter(k=>S[k]).map(k=>S[k].metrics.throughput_per_min));
+      const hi = Math.max(...ORDER.filter(k=>S[k]).map(k=>S[k].metrics.throughput_per_min));
       if($("f1")) $("f1").textContent = `${lo}–${hi} треків/хв`;
+    }
+    if(scen === "oversub" && S.celery){
       if($("f2")) $("f2").textContent = `${S.celery.metrics.blocked_s} с`;
       if($("f3")) $("f3").textContent = `${S.celery.metrics.paid_s} с`;
     }
+    if(scen === "widened" && S.celery && $("f9")) $("f9").textContent = S.celery.metrics.throughput_per_min;
     if(scen === "sparse" && S.faas){
       if($("f4")) $("f4").textContent = S.faas.metrics.paid_s;
       if($("f5")) $("f5").textContent = S.celery.metrics.paid_s;

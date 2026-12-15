@@ -106,5 +106,48 @@ services:
       TRACE_FILE: /data/trace.jsonl
     profiles: ["faas"]
 
+  worker-dagster:
+    <<: *app
+    command: ["python", "-m", "transports.dagster_job", "dg0"]
+    environment:
+      DAGSTER_HOME: /data/dagster_home
+      MODEL_URL: http://modelsvc:8099
+      REDIS_URL: redis://redis:6379/0
+      INDEX_DB: /data/index.sqlite
+      TRACE_FILE: /data/trace.jsonl
+      OMP_NUM_THREADS: "1"
+    profiles: ["dagster"]
+
+  temporal:
+    image: temporalio/auto-setup:1.25.2
+    environment:
+      DB: postgres12
+      POSTGRES_SEEDS: temporal-db
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: temporal
+    depends_on: [temporal-db]
+    ports: ["7233:7233"]
+    profiles: ["temporal"]
+
+  temporal-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+    profiles: ["temporal"]
+
+  worker-temporal:
+    <<: *app
+    command: ["python", "-m", "transports.temporal_wf", "worker", "tw0"]
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      MODEL_URL: http://modelsvc:8099
+      REDIS_URL: redis://redis:6379/0
+      INDEX_DB: /data/index.sqlite
+      TRACE_FILE: /data/trace.jsonl
+      OMP_NUM_THREADS: "1"
+    depends_on: [temporal]
+    profiles: ["temporal"]
+
 volumes:
   minio:

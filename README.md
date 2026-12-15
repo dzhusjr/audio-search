@@ -2,7 +2,7 @@
 
 Pet project: upload audio tracks, process them with local models, search them by
 title, lyrics and meaning. The real goal is to build the same processing pipeline
-three ways and measure what actually differs.
+several ways and measure what actually differs.
 
 Benchmark results and what they mean for the project: **[docs/benchmark-report.md](docs/benchmark-report.md)**.
 
@@ -23,20 +23,22 @@ gets invoked changes.
 - `pipeline/store.py` — Postgres/Redis stand-ins: track state and the fan-in counter
   in Redis, the index in SQLite (Elasticsearch in the real thing)
 
-## The three transports
+## The orchestrators
 
 | | module | how a step is started |
 |---|---|---|
 | A | `transports/celery_app.py` | Celery task per step, RabbitMQ broker, `acks_late` |
 | B | `transports/log_worker.py` | append-only log, consumer group, offset moves on ack, partition per track |
 | C | `transports/faas_gateway.py` | one process per invocation, kept warm briefly, then scaled to zero |
+| D | `transports/dagster_job.py` | the DAG is declared; one Dagster run per track, pulled by run workers |
+| E | `transports/temporal_wf.py` | activities under a durable workflow; retries and fan-in are policy, not code |
 
 ## Running it
 
 ```bash
 make deps                      # or: docker compose --profile celery up
 make tracks                    # generate the test library
-make bench                     # 6 scenarios x 3 transports, writes bench/results/
+make bench                     # the scenario suite x every transport, writes bench/results/
 make report                    # summary table
 ```
 
@@ -46,11 +48,16 @@ With Docker:
 docker compose --profile celery up     # RabbitMQ + workers
 docker compose --profile log up        # Redpanda + consumers
 docker compose --profile faas up       # scale-to-zero runtime
+docker compose --profile dagster up    # Dagster run workers
+docker compose --profile temporal up   # Temporal server + worker
 ```
 
 `MODEL_SLOTS` sets the concurrency limit of the model service and `WORKERS` the number
 of workers — those two knobs are what the benchmark varies, and the report explains why
 the ratio between them matters more than either one alone.
+
+Temporal is implemented but absent from `bench/results/`: the machine those numbers were
+produced on could not reach the server binary, so the row is left empty rather than guessed.
 
 ## Status
 

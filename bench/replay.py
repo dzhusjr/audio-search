@@ -80,11 +80,12 @@ def build(case: str, results: list[dict]) -> dict | None:
 def main():
     results = json.loads((ROOT / "bench" / "results" / "results.json").read_text())
     scenarios = {
-        "burst": ["celery_w4_s2_burst_n24", "log_w4_s2_burst_n24", "faas_w4_s2_burst_n24"],
-        "kill": ["celery_w4_s2_burst_n24_kill", "log_w4_s2_burst_n24_kill", "faas_w4_s2_burst_n24_kill"],
-        "sparse": ["celery_w2_s2_steady0.1_n6", "log_w2_s2_steady0.1_n6", "faas_w2_s2_steady0.1_n6"],
+        "balanced": ["celery_w2_s2_burst", "log_w2_s2_burst", "faas_w2_s2_burst", "dagster_w2_s2_burst_n24"],
+        "oversub":  ["celery_w4_s2_burst", "log_w4_s2_burst", "faas_w4_s2_burst", "dagster_w4_s2_burst_n24"],
+        "widened":  ["celery_w4_s4_burst", "log_w4_s4_burst", "faas_w4_s4_burst", "dagster_w4_s4_burst_n24"],
+        "kill":     ["celery_w4_s2_burst_kill", "log_w4_s2_burst_kill", "faas_w4_s2_burst_kill", "dagster_w4_s2_burst_n24_kill"],
+        "sparse":   ["celery_w2_s2_steady0.1_n6", "log_w2_s2_steady0.1_n6", "faas_w2_s2_steady0.1_n6", "dagster_w2_s2_steady0.1_n6"],
     }
-    # tolerate the older tag spelling without _n24
     alt = {c["case"] for c in results}
     out = {"scenarios": {}, "results": results}
     for name, cases in scenarios.items():

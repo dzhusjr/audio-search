@@ -108,6 +108,7 @@ def clean_state(workers: int):
     store.reset(clear_index=True)
     r = store.rds()
     r.delete("faas:q")
+    r.delete("dagster:q")
     for p in range(16):
         r.delete(f"steps:p{p}")
         r.delete(f"own:p{p}")
@@ -145,6 +146,7 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     os.environ["TRACE_FILE"] = str(trace_file)   # the feeder writes here too
     os.environ["INDEX_DB"] = env["INDEX_DB"]
     os.environ["PARTITIONS"] = str(workers)
+    (ROOT / "data" / "dagster_home").mkdir(parents=True, exist_ok=True)
 
     store.init_index()
     clean_state(workers)
@@ -165,6 +167,20 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
                 [sys.executable, "-m", "celery", "-A", "transports.celery_app", "worker",
                  "-c", "1", "-Q", "steps", "--loglevel", "error", "-n", f"cw{i}@%h"], e))
         time.sleep(3.5)
+    elif transport == "dagster":
+        for i in range(workers):
+            e = dict(env, WORKER_NAME=f"dg{i}",
+                     DAGSTER_HOME=str(ROOT / "data" / "dagster_home"))
+            killable.append(procs.spawn(
+                [sys.executable, str(ROOT / "transports" / "dagster_job.py"), f"dg{i}"], e))
+        time.sleep(4.0)
+    elif transport == "dagster":
+        for i in range(workers):
+            e = dict(env, WORKER_NAME=f"dg{i}",
+                     DAGSTER_HOME=str(ROOT / "data" / "dagster_home"))
+            killable.append(procs.spawn(
+                [sys.executable, str(ROOT / "transports" / "dagster_job.py"), f"dg{i}"], e))
+        time.sleep(4.0)
     elif transport == "log":
         from transports import log_worker
         log_worker.ensure_groups(workers)
@@ -184,6 +200,9 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
         if transport == "celery":
             from transports import celery_app
             celery_app.submit_track(track, path)
+        elif transport == "dagster":
+            from transports import dagster_job
+            dagster_job.submit_track(track, path)
         elif transport == "log":
             from transports import log_worker
             log_worker.submit_track(track, path, parts=workers)
@@ -311,7 +330,7 @@ def main():
     ap.add_argument("--cases", default=None, help="comma separated indices into the suite")
     args = ap.parse_args()
 
-    transports = [args.only] if args.only else ["celery", "log", "faas"]
+    transports = args.only.split(",") if args.only else ["celery", "log", "faas", "dagster"]
     picks = [int(i) for i in args.cases.split(",")] if args.cases else range(len(SUITE))
     make_tracks(args.tracks)
 

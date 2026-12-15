@@ -6,7 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "bench" / "results" / "replay.json").read_text())
-OUT = Path("/home/claude/pipeline-playground.html")
+OUT = ROOT / "docs" / "playground.html"
+PUBLISH = Path("/home/claude/pipeline-playground.html")
 
 HTML = r"""<title>Audio Pipeline Playground</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -489,5 +490,22 @@ const DATA = __DATA__;
 </script>
 """
 
-OUT.write_text(HTML.replace("__DATA__", json.dumps(DATA, separators=(",", ":"))))
-print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB)")
+page = HTML.replace("__DATA__", json.dumps(DATA, separators=(",", ":")))
+
+# the artifact host wraps the fragment itself; the repo copy has to stand alone,
+# or a browser opening it from disk falls back to quirks mode
+STANDALONE = ('<!doctype html>\n<html lang="uk">\n<head>\n<meta charset="utf-8">\n'
+              '<meta name="viewport" content="width=device-width, initial-scale=1, '
+              'viewport-fit=cover">\n{head}\n</head>\n<body>\n{body}\n</body>\n</html>\n')
+
+
+def standalone(fragment: str) -> str:
+    cut = fragment.index("<main>")
+    return STANDALONE.format(head=fragment[:cut].strip(), body=fragment[cut:].strip())
+
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text(standalone(page))
+if PUBLISH.parent.exists():
+    PUBLISH.write_text(page)
+print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB) and {PUBLISH}")

@@ -6,6 +6,12 @@ several ways and measure what actually differs.
 
 Benchmark results and what they mean for the project: **[docs/benchmark-report.md](docs/benchmark-report.md)**.
 
+Two pages come with it, both standalone HTML you can open from disk:
+
+- `docs/architecture.html` — the setup the measurements landed on, with the sizing rule.
+- `docs/playground.html` — replays the recorded runs event by event; regenerate it with
+  `make page && PYTHONPATH=. python bench/build_page.py` after a new benchmark.
+
 ## The pipeline
 
 ```

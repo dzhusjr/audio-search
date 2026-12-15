@@ -1,7 +1,8 @@
 """Model service — the shared bottleneck, identical for all three transports.
 
-Mirrors the CETL pattern: models live behind their own HTTP service with a hard
-concurrency limit, not inside the workers. Inference is real numpy matmul work
+Models live behind their own HTTP service with a hard concurrency limit, not
+inside the workers, so they can sit on a machine of their own and be scaled
+independently of the queue. Inference is real numpy matmul work
 (untrained dense stacks over a log-mel front end), not sleep(), so CPU
 contention, queueing and latency tails are genuine.
 """

@@ -1,8 +1,9 @@
 """State and index.
 
-Redis holds per-track step state and the fan-in counter (the same counter trick
-CETL uses in `processing_runs`). SQLite stands in for Elasticsearch: a real
-durable write with a primary key, so a redelivered task cannot create a double.
+Redis holds per-track step state and the fan-in counter: Celery has no fan-in of
+its own, so a step that finishes one branch increments a counter and the last one
+in releases the next step. SQLite stands in for Elasticsearch: a real durable
+write with a primary key, so a redelivered task cannot create a double.
 """
 from __future__ import annotations
 

@@ -25,7 +25,7 @@ gets invoked changes.
 
 - `pipeline/audio.py` — WAV I/O and a log-mel front end, numpy only
 - `modelsvc/` — the models behind one HTTP service with a hard concurrency limit,
-  the way CETL keeps its AI services separate from the workers
+  so they can live on their own machine and scale separately from the queue
 - `pipeline/store.py` — Postgres/Redis stand-ins: track state and the fan-in counter
   in Redis, the index in SQLite (Elasticsearch in the real thing)
 

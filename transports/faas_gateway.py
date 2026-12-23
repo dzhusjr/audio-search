@@ -5,11 +5,13 @@ instance; the instance is kept warm for a short window and then killed, so idle
 cost really does fall to zero. The price is a cold start on every instance that
 has to be created, and it is a measured process boot, not a constant.
 """
+
 from __future__ import annotations
 
+import contextlib
 import json
 import os
-import subprocess
+import subprocess  # nosec B404 - spawns this repo's own handler
 import sys
 import threading
 import time
@@ -41,11 +43,16 @@ class Instance:
         self.name = f"fn{Instance._n}"
         t0 = time.time()
         env = dict(os.environ, INSTANCE=self.name, PYTHONPATH=ROOT)
-        self.proc = subprocess.Popen(
+        # fixed argv: this interpreter and a file in this repository, no user input
+        self.proc = subprocess.Popen(  # nosec B603
             [sys.executable, "-u", os.path.join(ROOT, "transports", "faas_handler.py")],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env, text=True, bufsize=1,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            env=env,
+            text=True,
+            bufsize=1,
         )
-        self.proc.stdout.readline()              # blocks until the function is ready
+        self.proc.stdout.readline()  # blocks until the function is ready
         self.cold_s = time.time() - t0
         self.last_used = time.time()
         trace.emit("cold_start", worker=self.name, cold_s=round(self.cold_s, 4))
@@ -58,10 +65,8 @@ class Instance:
         return json.loads(line) if line else {"ok": False, "error": "instance died"}
 
     def kill(self):
-        try:
+        with contextlib.suppress(Exception):
             self.proc.kill()
-        except Exception:
-            pass
 
 
 class Runtime:

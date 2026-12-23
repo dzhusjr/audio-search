@@ -3,6 +3,7 @@ invocation per line on stdin and answers on stdout. Importing numpy, building
 the mel filterbank and opening the HTTP client all happen before the first
 invocation can be served: that is the cold start, measured rather than assumed.
 """
+
 from __future__ import annotations
 
 import json

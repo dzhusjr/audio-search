@@ -4,6 +4,7 @@ Task per step. The next step is published by the task that unblocks it, so the
 DAG lives in the code, not in the broker. acks_late means a worker that dies
 mid-task gets its message redelivered instead of losing the track.
 """
+
 from __future__ import annotations
 
 import os
@@ -38,7 +39,7 @@ def run(self, track: str, step: str, path: str):
             submit(track, nxt, path)
     except Exception as exc:  # a real retry path, with backoff, per message
         trace.emit("retry", track=track, step=step, error=type(exc).__name__)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
 
 
 def submit(track: str, step: str, path: str) -> None:

@@ -9,8 +9,10 @@ queue, which is what a Dagster deployment with a run queue does. Per-run
 bookkeeping (instance, event log) is real overhead and is part of what the
 benchmark measures.
 """
+
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import signal
@@ -23,7 +25,7 @@ from pipeline import steps, store, trace
 
 QUEUE = "dagster:q"
 PROCESSING = "dagster:processing"
-CLAIM_TTL = 10.0          # how long a claimed track may stay unfinished
+CLAIM_TTL = 10.0  # how long a claimed track may stay unfinished
 TRACK_CFG = {"config_schema": {"track": str, "path": str}}
 
 
@@ -61,14 +63,13 @@ def idx_op(context, after_emb: str, after_genre: str) -> Nothing:
 @job
 def track_job():
     """upload ─┬─> stt ──> emb ─┐
-               └─> genre ───────┴─> idx"""
+    └─> genre ───────┴─> idx"""
     idx_op(after_emb=emb_op(after_stt=stt_op()), after_genre=genre_op())
 
 
 def run_config(track: str, path: str) -> dict:
     cfg = {"track": track, "path": path}
-    return {"ops": {name: {"config": cfg} for name in
-                    ("stt_op", "genre_op", "emb_op", "idx_op")}}
+    return {"ops": {name: {"config": cfg} for name in ("stt_op", "genre_op", "emb_op", "idx_op")}}
 
 
 def submit_track(track: str, path: str) -> None:
@@ -87,13 +88,12 @@ def reclaim_stale(r, now: float) -> int:
             claimed = json.loads(raw).get("claimed_at", 0)
         except json.JSONDecodeError:
             claimed = 0
-        if now - claimed > CLAIM_TTL:
-            if r.lrem(PROCESSING, 1, raw):
-                item = json.loads(raw)
-                item.pop("claimed_at", None)
-                r.rpush(QUEUE, json.dumps(item))
-                trace.emit("reclaimed", track=item.get("track"))
-                moved += 1
+        if now - claimed > CLAIM_TTL and r.lrem(PROCESSING, 1, raw):
+            item = json.loads(raw)
+            item.pop("claimed_at", None)
+            r.rpush(QUEUE, json.dumps(item))
+            trace.emit("reclaimed", track=item.get("track"))
+            moved += 1
     return moved
 
 
@@ -102,10 +102,8 @@ def work(name: str) -> None:
     instance = DagsterInstance.get()
     r = store.rds()
     running = {"on": True}
-    try:
+    with contextlib.suppress(ValueError):  # not the main thread (only in tests)
         signal.signal(signal.SIGTERM, lambda *_: running.update(on=False))
-    except ValueError:
-        pass    # not the main thread (only happens in tests)
     trace.emit("consumer_up", worker=name)
     while running["on"]:
         raw = r.blpop(QUEUE, timeout=1)
@@ -114,13 +112,15 @@ def work(name: str) -> None:
             continue
         req = json.loads(raw[1])
         claim = json.dumps({**req, "claimed_at": time.time()})
-        r.rpush(PROCESSING, claim)          # held until the run finishes
+        r.rpush(PROCESSING, claim)  # held until the run finishes
         t0 = time.perf_counter()
         ok = False
         try:
             res = track_job.execute_in_process(
                 run_config=run_config(req["track"], req["path"]),
-                instance=instance, raise_on_error=False)
+                instance=instance,
+                raise_on_error=False,
+            )
             ok = res.success
         except Exception as exc:
             trace.emit("failed", track=req["track"], error=type(exc).__name__)
@@ -130,8 +130,9 @@ def work(name: str) -> None:
             r.lrem(PROCESSING, 1, claim)
             r.rpush(QUEUE, json.dumps(req))
             trace.emit("retry", track=req["track"], worker=name)
-        trace.emit("run_done", track=req["track"], worker=name,
-                   dur=round(time.perf_counter() - t0, 4))
+        trace.emit(
+            "run_done", track=req["track"], worker=name, dur=round(time.perf_counter() - t0, 4)
+        )
     trace.emit("consumer_down", worker=name)
 
 

@@ -4,13 +4,11 @@ Not a replay and not the benchmark: it brings up the model service and the
 workers, feeds tracks in, and streams every event with its wall-clock offset, so
 the architecture can be watched end to end in one go.
 """
+
 from __future__ import annotations
 
 import argparse
-import json
 import os
-import signal
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -18,8 +16,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from bench.run import OUT, Procs, base_env, clean_state, make_tracks, metrics, wait_http  # noqa: E402
-from pipeline import store, trace  # noqa: E402
+from bench.run import (
+    OUT,
+    Procs,
+    base_env,
+    clean_state,
+    make_tracks,
+    metrics,
+    wait_http,
+)
+from pipeline import store, trace
 
 MODEL_PORT = 8099
 LABEL = {"stt": "транскрипція", "genre": "жанр", "emb": "ембедінг", "idx": "індексація"}
@@ -45,8 +51,19 @@ def main():
 
     print(f"$ модель: {args.slots} слоти   $ воркери: {args.workers}   $ треків: {args.tracks}\n")
     print("  старт сервісу моделей ...", end="", flush=True)
-    procs.spawn([sys.executable, "-m", "uvicorn", "modelsvc.main:app",
-                 "--port", str(MODEL_PORT), "--log-level", "error"], env)
+    procs.spawn(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "modelsvc.main:app",
+            "--port",
+            str(MODEL_PORT),
+            "--log-level",
+            "error",
+        ],
+        env,
+    )
     t_boot = time.time()
     if not wait_http(f"http://127.0.0.1:{MODEL_PORT}/healthz"):
         procs.stop()
@@ -55,9 +72,25 @@ def main():
 
     print("  старт воркерів ...", end="", flush=True)
     for i in range(args.workers):
-        procs.spawn([sys.executable, "-m", "celery", "-A", "transports.celery_app", "worker",
-                     "-c", "1", "-Q", "steps", "--loglevel", "error", "-n", f"cw{i}@%h"],
-                    dict(env, WORKER_NAME=f"cw{i}"))
+        procs.spawn(
+            [
+                sys.executable,
+                "-m",
+                "celery",
+                "-A",
+                "transports.celery_app",
+                "worker",
+                "-c",
+                "1",
+                "-Q",
+                "steps",
+                "--loglevel",
+                "error",
+                "-n",
+                f"cw{i}@%h",
+            ],
+            dict(env, WORKER_NAME=f"cw{i}"),
+        )
     time.sleep(3.5)
     print(f" {args.workers} воркери на черзі RabbitMQ\n")
 
@@ -80,9 +113,12 @@ def main():
                     rel = e["t"] - t0
                     kind, track = e["event"], e.get("track", "")
                     if kind == "step_start":
-                        print(f"[{rel:6.2f}s] {e.get('worker','?'):4s} → {LABEL.get(e['step'], e['step']):14s} {track}")
+                        who = e.get("worker", "?")
+                        what = LABEL.get(e["step"], e["step"])
+                        print(f"[{rel:6.2f}s] {who:4s} → {what:14s} {track}")
                     elif kind == "model" and e.get("wait", 0) > 0.05:
-                        print(f"[{rel:6.2f}s] {'':4s}   чекав слот моделі {e['wait']:.2f} с  ({track})")
+                        waited = e["wait"]
+                        print(f"[{rel:6.2f}s] {'':4s}   чекав слот {waited:.2f} с  ({track})")
                     elif kind == "indexed":
                         done += 1
                         print(f"[{rel:6.2f}s] {'':4s} ✓ {track} у індексі  ({done}/{len(tracks)})")
@@ -97,19 +133,26 @@ def main():
     procs.stop()
 
     m = metrics(trace_file, "celery", args.workers, args.slots, wall, len(tracks), done)
-    print(f"\n  {done}/{len(tracks)} оброблено за {wall:.1f} с"
-          f"  ·  {m['throughput_per_min']} треків/хв"
-          f"  ·  p95 {m['p95_s']} с"
-          f"  ·  корисна частка {m['efficiency']}")
+    print(
+        f"\n  {done}/{len(tracks)} оброблено за {wall:.1f} с"
+        f"  ·  {m['throughput_per_min']} треків/хв"
+        f"  ·  p95 {m['p95_s']} с"
+        f"  ·  корисна частка {m['efficiency']}"
+    )
 
     con = __import__("sqlite3").connect(env["INDEX_DB"])
-    rows = con.execute("SELECT track_id, genre, confidence, tokens,"
-                       " length(vector) FROM tracks ORDER BY track_id LIMIT 6").fetchall()
+    rows = con.execute(
+        "SELECT track_id, genre, confidence, tokens,"
+        " length(vector) FROM tracks ORDER BY track_id LIMIT 6"
+    ).fetchall()
     total = con.execute("SELECT COUNT(*) FROM tracks").fetchone()[0]
     con.close()
     print(f"\n  в індексі {total} записів, перші з них:")
     for r in rows:
-        print(f"    {r[0]:9s} жанр={r[1]:10s} впевненість={r[2]:.3f} токенів={r[3]:3d} вектор={r[4]} байт")
+        print(
+            f"    {r[0]:9s} жанр={r[1]:10s} впевненість={r[2]:.3f}"
+            f" токенів={r[3]:3d} вектор={r[4]} байт"
+        )
 
 
 if __name__ == "__main__":

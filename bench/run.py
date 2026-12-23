@@ -6,6 +6,7 @@ Workers are always N single-task processes so the three are comparable:
   log    -> N consumers, N partitions
   faas   -> at most N live instances
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pipeline import audio, store, trace  # noqa: E402
+import contextlib
+
+from pipeline import audio, store, trace
 
 DATA = ROOT / "data" / "tracks"
 OUT = ROOT / "bench" / "results"
@@ -47,6 +50,7 @@ def make_tracks(n: int) -> list[tuple[str, str]]:
 
 def wait_http(url: str, timeout: float = 60) -> bool:
     import httpx
+
     t0 = time.time()
     while time.time() - t0 < timeout:
         try:
@@ -69,19 +73,15 @@ class Procs:
 
     def stop(self):
         for p in self.items:
-            try:
+            with contextlib.suppress(Exception):
                 p.send_signal(signal.SIGTERM)
-            except Exception:
-                pass
         t0 = time.time()
         for p in self.items:
             try:
                 p.wait(timeout=max(0.5, 6 - (time.time() - t0)))
             except Exception:
-                try:
+                with contextlib.suppress(Exception):
                     p.kill()
-                except Exception:
-                    pass
         self.items.clear()
 
 
@@ -97,7 +97,7 @@ def base_env(trace_file: Path, slots: int, workers: int) -> dict:
         PARTITIONS=str(workers),
         MAX_INSTANCES=str(workers),
         INDEX_DB=str(ROOT / "data" / "index.sqlite"),
-        OMP_NUM_THREADS="1",            # one thread per call, so slots mean what they say
+        OMP_NUM_THREADS="1",  # one thread per call, so slots mean what they say
         OPENBLAS_NUM_THREADS="1",
         MKL_NUM_THREADS="1",
         STT_HIDDEN=os.environ.get("STT_HIDDEN", "3072"),
@@ -115,6 +115,7 @@ def clean_state(workers: int):
         r.delete(f"own:p{p}")
     try:
         from transports.celery_app import app as capp
+
         with capp.connection_for_write() as conn:
             conn.default_channel.queue_purge("steps")
     except Exception:
@@ -129,10 +130,19 @@ def child_pids(pid: int) -> list[int]:
         return []
 
 
-def run_case(transport: str, workers: int, slots: int, n_tracks: int,
-             mode: str = "burst", rate: float = 1.0, kill_at: float | None = None,
-             timeout: float = 240, tracks: int | None = None,
-             idle_ttl: float | None = None, rep: int = 0) -> dict:
+def run_case(
+    transport: str,
+    workers: int,
+    slots: int,
+    n_tracks: int,
+    mode: str = "burst",
+    rate: float = 1.0,
+    kill_at: float | None = None,
+    timeout: float = 240,
+    tracks: int | None = None,
+    idle_ttl: float | None = None,
+    rep: int = 0,
+) -> dict:
     n_tracks = tracks or n_tracks
     tag = f"{transport}_w{workers}_s{slots}_{mode}"
     if mode != "burst":
@@ -145,7 +155,7 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     env = base_env(trace_file, slots, workers)
     if idle_ttl is not None:
         env["IDLE_TTL"] = str(idle_ttl)
-    os.environ["TRACE_FILE"] = str(trace_file)   # the feeder writes here too
+    os.environ["TRACE_FILE"] = str(trace_file)  # the feeder writes here too
     os.environ["INDEX_DB"] = env["INDEX_DB"]
     os.environ["PARTITIONS"] = str(workers)
     (ROOT / "data" / "dagster_home").mkdir(parents=True, exist_ok=True)
@@ -155,8 +165,19 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     procs = Procs()
     print(f"  ▸ {run_tag} ...", end="", flush=True)
 
-    procs.spawn([sys.executable, "-m", "uvicorn", "modelsvc.main:app",
-                 "--port", str(MODEL_PORT), "--log-level", "error"], env)
+    procs.spawn(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "modelsvc.main:app",
+            "--port",
+            str(MODEL_PORT),
+            "--log-level",
+            "error",
+        ],
+        env,
+    )
     if not wait_http(f"http://127.0.0.1:{MODEL_PORT}/healthz"):
         procs.stop()
         raise RuntimeError("model service did not start")
@@ -165,34 +186,53 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     if transport == "celery":
         for i in range(workers):
             e = dict(env, WORKER_NAME=f"cw{i}")
-            killable.append(procs.spawn(
-                [sys.executable, "-m", "celery", "-A", "transports.celery_app", "worker",
-                 "-c", "1", "-Q", "steps", "--loglevel", "error", "-n", f"cw{i}@%h"], e))
+            killable.append(
+                procs.spawn(
+                    [
+                        sys.executable,
+                        "-m",
+                        "celery",
+                        "-A",
+                        "transports.celery_app",
+                        "worker",
+                        "-c",
+                        "1",
+                        "-Q",
+                        "steps",
+                        "--loglevel",
+                        "error",
+                        "-n",
+                        f"cw{i}@%h",
+                    ],
+                    e,
+                )
+            )
         time.sleep(3.5)
-    elif transport == "dagster":
+    elif transport == "dagster" or transport == "dagster":
         for i in range(workers):
-            e = dict(env, WORKER_NAME=f"dg{i}",
-                     DAGSTER_HOME=str(ROOT / "data" / "dagster_home"))
-            killable.append(procs.spawn(
-                [sys.executable, str(ROOT / "transports" / "dagster_job.py"), f"dg{i}"], e))
-        time.sleep(4.0)
-    elif transport == "dagster":
-        for i in range(workers):
-            e = dict(env, WORKER_NAME=f"dg{i}",
-                     DAGSTER_HOME=str(ROOT / "data" / "dagster_home"))
-            killable.append(procs.spawn(
-                [sys.executable, str(ROOT / "transports" / "dagster_job.py"), f"dg{i}"], e))
+            e = dict(env, WORKER_NAME=f"dg{i}", DAGSTER_HOME=str(ROOT / "data" / "dagster_home"))
+            killable.append(
+                procs.spawn(
+                    [sys.executable, str(ROOT / "transports" / "dagster_job.py"), f"dg{i}"], e
+                )
+            )
         time.sleep(4.0)
     elif transport == "log":
         from transports import log_worker
+
         log_worker.ensure_groups(workers)
         for i in range(workers):
-            killable.append(procs.spawn(
-                [sys.executable, str(ROOT / "transports" / "log_worker.py"), str(i), f"lw{i}"], env))
+            killable.append(
+                procs.spawn(
+                    [sys.executable, str(ROOT / "transports" / "log_worker.py"), str(i), f"lw{i}"],
+                    env,
+                )
+            )
         time.sleep(1.2)
     else:
-        killable.append(procs.spawn(
-            [sys.executable, str(ROOT / "transports" / "faas_gateway.py")], env))
+        killable.append(
+            procs.spawn([sys.executable, str(ROOT / "transports" / "faas_gateway.py")], env)
+        )
         time.sleep(1.0)
 
     tracks = make_tracks(n_tracks)
@@ -201,15 +241,19 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     def feed(track, path):
         if transport == "celery":
             from transports import celery_app
+
             celery_app.submit_track(track, path)
         elif transport == "dagster":
             from transports import dagster_job
+
             dagster_job.submit_track(track, path)
         elif transport == "log":
             from transports import log_worker
+
             log_worker.submit_track(track, path, parts=workers)
         else:
             from transports import faas_gateway
+
             faas_gateway.submit_track(track, path)
 
     killed = False
@@ -246,14 +290,27 @@ def run_case(transport: str, workers: int, slots: int, n_tracks: int,
     procs.stop()
 
     res = metrics(trace_file, transport, workers, slots, wall, n_tracks, done)
-    res.update(case=tag, run_tag=run_tag, rep=rep, mode=mode,
-               killed=bool(kill_at), complete=done >= n_tracks)
+    res.update(
+        case=tag,
+        run_tag=run_tag,
+        rep=rep,
+        mode=mode,
+        killed=bool(kill_at),
+        complete=done >= n_tracks,
+    )
     print(f" {wall:5.1f}s  done {done}/{n_tracks}  p95 {res['p95_s']}s  util {res['utilization']}")
     return res
 
 
-def metrics(trace_file: Path, transport: str, workers: int, slots: int,
-            wall: float, n_tracks: int, done: int) -> dict:
+def metrics(
+    trace_file: Path,
+    transport: str,
+    workers: int,
+    slots: int,
+    wall: float,
+    n_tracks: int,
+    done: int,
+) -> dict:
     ev = trace.read(str(trace_file))
     up, idx = {}, {}
     busy = 0.0
@@ -289,6 +346,7 @@ def metrics(trace_file: Path, transport: str, workers: int, slots: int,
             fails += 1
 
     lat = sorted(idx[t] - up[t] for t in idx if t in up)
+
     def q(p):
         return round(lat[min(len(lat) - 1, int(len(lat) * p))], 2) if lat else None
 
@@ -299,31 +357,53 @@ def metrics(trace_file: Path, transport: str, workers: int, slots: int,
 
     return {
         "cores": os.cpu_count(),
-        "transport": transport, "workers": workers, "model_slots": slots,
-        "tracks": n_tracks, "indexed": done,
+        "transport": transport,
+        "workers": workers,
+        "model_slots": slots,
+        "tracks": n_tracks,
+        "indexed": done,
         "wall_s": round(wall, 2),
         "throughput_per_min": round(done / wall * 60, 1) if wall else 0,
-        "p50_s": q(0.5), "p95_s": q(0.95), "max_s": round(lat[-1], 2) if lat else None,
-        "busy_s": round(busy, 1), "paid_s": round(paid, 1),
+        "p50_s": q(0.5),
+        "p95_s": q(0.95),
+        "max_s": round(lat[-1], 2) if lat else None,
+        "busy_s": round(busy, 1),
+        "paid_s": round(paid, 1),
         "idle_s": round(max(0.0, paid - busy), 1),
         "blocked_s": round(model_wait, 1),
         "effective_s": round(max(0.0, busy - model_wait), 1),
         "utilization": round(busy / paid, 2) if paid else None,
         "efficiency": round(max(0.0, busy - model_wait) / paid, 2) if paid else None,
-        "model_wait_s": round(model_wait, 1), "model_compute_s": round(model_compute, 1),
-        "cold_starts": colds, "cold_total_s": round(cold_s, 1),
-        "retries": retries, "failures": fails,
+        "model_wait_s": round(model_wait, 1),
+        "model_compute_s": round(model_compute, 1),
+        "cold_starts": colds,
+        "cold_total_s": round(cold_s, 1),
+        "retries": retries,
+        "failures": fails,
     }
 
 
 SUITE = [
-    dict(workers=2, slots=2, mode="burst"),                              # 0 baseline
-    dict(workers=4, slots=2, mode="burst"),                              # 1 workers > model slots
-    dict(workers=4, slots=4, mode="burst"),                              # 2 bottleneck widened
-    dict(workers=2, slots=2, mode="steady", rate=1.5),                   # 3 steady arrivals
-    dict(workers=4, slots=2, mode="burst", kill_at=5.0, timeout=90),     # 4 worker dies mid-run
-    dict(workers=2, slots=2, mode="steady", rate=0.1, tracks=6,
-         timeout=150, idle_ttl=4),                                       # 5 sparse: idle cost
+    {"workers": 2, "slots": 2, "mode": "burst"},  # 0 baseline
+    {"workers": 4, "slots": 2, "mode": "burst"},  # 1 workers > model slots
+    {"workers": 4, "slots": 4, "mode": "burst"},  # 2 bottleneck widened
+    {"workers": 2, "slots": 2, "mode": "steady", "rate": 1.5},  # 3 steady arrivals
+    {
+        "workers": 4,
+        "slots": 2,
+        "mode": "burst",
+        "kill_at": 5.0,
+        "timeout": 90,
+    },  # 4 worker dies mid-run
+    {
+        "workers": 2,
+        "slots": 2,
+        "mode": "steady",
+        "rate": 0.1,
+        "tracks": 6,
+        "timeout": 150,
+        "idle_ttl": 4,
+    },  # 5 sparse: idle cost
 ]
 
 
@@ -332,8 +412,12 @@ def main():
     ap.add_argument("--tracks", type=int, default=18)
     ap.add_argument("--only", default=None)
     ap.add_argument("--cases", default=None, help="comma separated indices into the suite")
-    ap.add_argument("--repeats", type=int, default=1,
-                    help="run each case this many times; the report takes the median")
+    ap.add_argument(
+        "--repeats",
+        type=int,
+        default=1,
+        help="run each case this many times; the report takes the median",
+    )
     args = ap.parse_args()
 
     transports = args.only.split(",") if args.only else ["celery", "log", "faas", "dagster"]

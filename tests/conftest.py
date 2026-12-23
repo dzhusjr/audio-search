@@ -1,5 +1,6 @@
 """Shared fixtures. Redis and the model service are started once per session on
 ports of their own, so a test run never touches benchmark state."""
+
 from __future__ import annotations
 
 import os
@@ -36,9 +37,13 @@ def env(tmp_path_factory):
     )
     procs = []
     if _free(REDIS_PORT):
-        procs.append(subprocess.Popen(
-            ["redis-server", "--port", str(REDIS_PORT), "--save", "", "--appendonly", "no"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        procs.append(
+            subprocess.Popen(
+                ["redis-server", "--port", str(REDIS_PORT), "--save", "", "--appendonly", "no"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        )
     for _ in range(100):
         if not _free(REDIS_PORT):
             break
@@ -51,10 +56,23 @@ def env(tmp_path_factory):
 @pytest.fixture(scope="session")
 def model_service(env):
     import httpx
+
     e = dict(os.environ, MODEL_SLOTS="2")
     p = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "modelsvc.main:app", "--port", str(MODEL_PORT),
-         "--log-level", "error"], env=e, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "modelsvc.main:app",
+            "--port",
+            str(MODEL_PORT),
+            "--log-level",
+            "error",
+        ],
+        env=e,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     url = f"http://127.0.0.1:{MODEL_PORT}"
     for _ in range(200):
         try:
@@ -72,6 +90,7 @@ def model_service(env):
 @pytest.fixture
 def track(env):
     from pipeline.audio import write_wav
+
     path = env / "t.wav"
     if not path.exists():
         write_wav(path, 2.0, seed=5)
@@ -80,7 +99,26 @@ def track(env):
 
 @pytest.fixture(autouse=True)
 def clean(env):
+    """Each test starts with an empty system: no state, no index, no uploads,
+    no rate-limit counters."""
+    import sqlite3
+
     from pipeline import store
+
     store.init_index()
     store.reset(clear_index=True)
+    con = sqlite3.connect(store.index_db(), timeout=30)
+    con.execute("DELETE FROM uploads WHERE 1=1" if _has_uploads(con) else "SELECT 1")
+    con.commit()
+    con.close()
+    r = store.rds()
+    for key in r.scan_iter("rate:*"):
+        r.delete(key)
     yield
+
+
+def _has_uploads(con) -> bool:
+    row = con.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='uploads'"
+    ).fetchone()
+    return row is not None

@@ -1,11 +1,11 @@
 """The model service is the shared bottleneck, so its concurrency limit is the
 one property the whole benchmark rests on."""
+
 from __future__ import annotations
 
 import concurrent.futures as cf
 
 import httpx
-import pytest
 
 
 def test_infer_returns_real_output(model_service, track):
@@ -18,8 +18,9 @@ def test_infer_returns_real_output(model_service, track):
 
 
 def test_genre_is_a_label_with_confidence(model_service, track):
-    out = httpx.post(f"{model_service}/infer", json={"kind": "genre", "path": track},
-                     timeout=60).json()["result"]
+    out = httpx.post(
+        f"{model_service}/infer", json={"kind": "genre", "path": track}, timeout=60
+    ).json()["result"]
     assert isinstance(out["genre"], str) and out["genre"]
     assert 0.0 <= out["confidence"] <= 1.0
 
@@ -36,8 +37,9 @@ def test_concurrency_limit_is_enforced(model_service, track):
     n = slots * 3
 
     def call():
-        return httpx.post(f"{model_service}/infer",
-                          json={"kind": "stt", "path": track}, timeout=120).json()
+        return httpx.post(
+            f"{model_service}/infer", json={"kind": "stt", "path": track}, timeout=120
+        ).json()
 
     with cf.ThreadPoolExecutor(max_workers=n) as pool:
         bodies = [f.result() for f in [pool.submit(call) for _ in range(n)]]

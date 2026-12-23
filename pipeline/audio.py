@@ -3,6 +3,7 @@
 No ML framework here on purpose — the point of the benchmark is the transport,
 so the compute has to be identical across transports and dependency-free.
 """
+
 from __future__ import annotations
 
 import struct
@@ -90,4 +91,4 @@ def pcm_bytes(path: str | Path) -> bytes:
         return f.read()
 
 
-__all__ = ["SR", "write_wav", "read_wav", "log_mel", "duration_s", "pcm_bytes", "struct"]
+__all__ = ["SR", "duration_s", "log_mel", "pcm_bytes", "read_wav", "struct", "write_wav"]

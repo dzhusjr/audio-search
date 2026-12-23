@@ -5,6 +5,7 @@ its own, so a step that finishes one branch increments a counter and the last on
 in releases the next step. SQLite stands in for Elasticsearch: a real durable
 write with a primary key, so a redelivered task cannot create a double.
 """
+
 from __future__ import annotations
 
 import json
@@ -22,7 +23,10 @@ def redis_url() -> str:
 
 
 def index_db() -> str:
-    return os.environ.get("INDEX_DB", "/tmp/index.sqlite")
+    """Defaults inside the repo's data directory, never a world-writable /tmp."""
+    path = os.environ.get("INDEX_DB", "data/index.sqlite")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    return path
 
 
 def rds() -> redis.Redis:
@@ -71,7 +75,14 @@ def index_track(track: str, path: str, genre: dict, emb: dict, tokens: int) -> N
         " ON CONFLICT(track_id) DO UPDATE SET"
         " genre=excluded.genre, confidence=excluded.confidence,"
         " tokens=excluded.tokens, vector=excluded.vector, indexed_at=excluded.indexed_at",
-        (track, path, genre.get("genre"), genre.get("confidence"), tokens, json.dumps(emb.get("vector"))),
+        (
+            track,
+            path,
+            genre.get("genre"),
+            genre.get("confidence"),
+            tokens,
+            json.dumps(emb.get("vector")),
+        ),
     )
     con.commit()
     con.close()

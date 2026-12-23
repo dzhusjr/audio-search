@@ -1,0 +1,36 @@
+[project]
+name = "audio-search"
+version = "0.1.0"
+description = "Upload audio, process it with local models, search it by title, lyrics and meaning."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+  "B008",    # FastAPI puts Depends() in defaults on purpose
+  "RUF001",  # Cyrillic text in docstrings and labels is intentional
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"bench/build_page.py" = ["E501"]   # the page template is one long literal
+# these scripts put the repo on sys.path before importing from it
+"bench/run.py" = ["E402"]
+"bench/live.py" = ["E402"]
+"bench/replay.py" = ["E402"]
+"tests/conftest.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "bench", ".venv"]
+skips = ["B101"]   # asserts are used in tests only, which are excluded anyway

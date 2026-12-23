@@ -9,9 +9,10 @@ replayed without re-uploading anything.
 The compose file runs real Redpanda; this module is what the local bench drives,
 and both speak the same model: append, read by group, ack, replay from offset 0.
 """
+
 from __future__ import annotations
 
-import json
+import contextlib
 import os
 import signal
 import sys
@@ -53,10 +54,8 @@ def replay(parts: int = PARTS) -> None:
     """Rewind every partition to offset 0 — reprocess history, no re-upload."""
     r = store.rds()
     for p in range(parts):
-        try:
+        with contextlib.suppress(Exception):
             r.xgroup_setid(stream(p), GROUP, id="0")
-        except Exception:
-            pass
     trace.emit("replay", partitions=parts)
 
 
@@ -114,7 +113,7 @@ def consume(partition: int, name: str) -> None:
                 for p in sorted(owned):
                     try:
                         claimed = r.xautoclaim(stream(p), GROUP, name, min_idle_time=3000, count=5)
-                    except Exception:
+                    except Exception:  # nosec B112 - skip a partition we cannot claim
                         continue
                     if claimed and claimed[1]:
                         trace.emit("claimed", worker=name, partition=p, n=len(claimed[1]))
@@ -123,13 +122,13 @@ def consume(partition: int, name: str) -> None:
             if not resp:
                 continue
         sname, entries = resp[0]
-        part = int(sname.split("p")[-1])
+        int(sname.split("p")[-1])
         for msg_id, fields in entries:
             track, step, path = fields["track"], fields["step"], fields["path"]
             try:
                 for nxt in steps.run_step(track, step, path, worker=name):
                     submit(track, nxt, path)
-                r.xack(sname, GROUP, msg_id)       # the offset moves only now
+                r.xack(sname, GROUP, msg_id)  # the offset moves only now
             except Exception as exc:
                 # no per-message delay in a log: the message stays pending and
                 # the partition is what pays for it

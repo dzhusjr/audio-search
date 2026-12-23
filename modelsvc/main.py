@@ -6,6 +6,7 @@ independently of the queue. Inference is real numpy matmul work
 (untrained dense stacks over a log-mel front end), not sleep(), so CPU
 contention, queueing and latency tails are genuine.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -41,7 +42,18 @@ W_EMB = [
     rng.standard_normal((384, 768)).astype(np.float32) * 0.05,
     rng.standard_normal((768, 256)).astype(np.float32) * 0.05,
 ]
-GENRES = ["rock", "pop", "hiphop", "jazz", "electronic", "folk", "metal", "classical", "rnb", "reggae"]
+GENRES = [
+    "rock",
+    "pop",
+    "hiphop",
+    "jazz",
+    "electronic",
+    "folk",
+    "metal",
+    "classical",
+    "rnb",
+    "reggae",
+]
 
 app = FastAPI(title="audio-search model service")
 pool = ThreadPoolExecutor(max_workers=SLOTS)

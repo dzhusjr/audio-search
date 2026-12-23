@@ -1,4 +1,5 @@
 """Builds the visualiser page from the measured traces."""
+
 from __future__ import annotations
 
 import json
@@ -494,9 +495,11 @@ page = HTML.replace("__DATA__", json.dumps(DATA, separators=(",", ":")))
 
 # the artifact host wraps the fragment itself; the repo copy has to stand alone,
 # or a browser opening it from disk falls back to quirks mode
-STANDALONE = ('<!doctype html>\n<html lang="uk">\n<head>\n<meta charset="utf-8">\n'
-              '<meta name="viewport" content="width=device-width, initial-scale=1, '
-              'viewport-fit=cover">\n{head}\n</head>\n<body>\n{body}\n</body>\n</html>\n')
+STANDALONE = (
+    '<!doctype html>\n<html lang="uk">\n<head>\n<meta charset="utf-8">\n'
+    '<meta name="viewport" content="width=device-width, initial-scale=1, '
+    'viewport-fit=cover">\n{head}\n</head>\n<body>\n{body}\n</body>\n</html>\n'
+)
 
 
 def standalone(fragment: str) -> str:
@@ -508,4 +511,4 @@ OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(standalone(page))
 if PUBLISH.parent.exists():
     PUBLISH.write_text(page)
-print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB) and {PUBLISH}")
+print(f"wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KB) and {PUBLISH}")

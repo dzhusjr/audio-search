@@ -4,6 +4,7 @@ Event rows are [t_rel, kind, track_idx, step_idx, worker_idx]; kinds and the
 worker/step dictionaries are in the header, so the whole thing stays small
 enough to inline in a page.
 """
+
 from __future__ import annotations
 
 import json
@@ -13,14 +14,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pipeline import trace  # noqa: E402
+from pipeline import trace
 
-KINDS = ["enqueued", "start", "done", "indexed", "cold_start", "killed", "retry", "rebalance", "uploaded", "model"]
+KINDS = [
+    "enqueued",
+    "start",
+    "done",
+    "indexed",
+    "cold_start",
+    "killed",
+    "retry",
+    "rebalance",
+    "uploaded",
+    "model",
+]
 STEPS = ["stt", "genre", "emb", "idx"]
 MAP = {
-    "enqueued": "enqueued", "step_start": "start", "step_done": "done",
-    "indexed": "indexed", "cold_start": "cold_start", "worker_killed": "killed",
-    "retry": "retry", "rebalance": "rebalance", "uploaded": "uploaded",
+    "enqueued": "enqueued",
+    "step_start": "start",
+    "step_done": "done",
+    "indexed": "indexed",
+    "cold_start": "cold_start",
+    "worker_killed": "killed",
+    "retry": "retry",
+    "rebalance": "rebalance",
+    "uploaded": "uploaded",
     "model": "model",
 }
 
@@ -41,8 +59,10 @@ def build(case: str, results: list[dict], summary: dict | None = None) -> dict |
     ev = trace.read(str(path))
     if not ev:
         return None
-    res = next((r for r in results if r.get("run_tag") == tag),
-               next((r for r in results if r["case"] == case), {}))
+    res = next(
+        (r for r in results if r.get("run_tag") == tag),
+        next((r for r in results if r["case"] == case), {}),
+    )
     agg = (info or {}).get("metrics", {})
     t0 = min(e["t"] for e in ev if e["event"] in ("uploaded", "enqueued"))
     workers: list[str] = []
@@ -78,16 +98,33 @@ def build(case: str, results: list[dict], summary: dict | None = None) -> dict |
         "workers": res.get("workers"),
         "slots": res.get("model_slots"),
         "wall": res.get("wall_s"),
-        "metrics": {k: res.get(k) for k in
-                    ("throughput_per_min", "p50_s", "p95_s", "max_s", "paid_s",
-                     "idle_s", "blocked_s", "efficiency", "cold_starts", "retries",
-                     "indexed", "tracks")},
+        "metrics": {
+            k: res.get(k)
+            for k in (
+                "throughput_per_min",
+                "p50_s",
+                "p95_s",
+                "max_s",
+                "paid_s",
+                "idle_s",
+                "blocked_s",
+                "efficiency",
+                "cold_starts",
+                "retries",
+                "indexed",
+                "tracks",
+            )
+        },
         "runs": (info or {}).get("n", 1),
         "cores": (info or {}).get("cores"),
-        "spread": {k: [agg[k]["lo"], agg[k]["hi"]] for k in
-                   ("wall_s", "throughput_per_min", "p95_s") if k in agg},
+        "spread": {
+            k: [agg[k]["lo"], agg[k]["hi"]]
+            for k in ("wall_s", "throughput_per_min", "p95_s")
+            if k in agg
+        },
         "worker_names": workers,
-        "kinds": KINDS, "steps": STEPS,
+        "kinds": KINDS,
+        "steps": STEPS,
         "events": rows,
     }
 
@@ -97,11 +134,36 @@ def main():
     spath = ROOT / "bench" / "results" / "summary.json"
     summary = json.loads(spath.read_text()) if spath.exists() else {}
     scenarios = {
-        "balanced": ["celery_w2_s2_burst_n24", "log_w2_s2_burst_n24", "faas_w2_s2_burst_n24", "dagster_w2_s2_burst_n24"],
-        "oversub":  ["celery_w4_s2_burst_n24", "log_w4_s2_burst_n24", "faas_w4_s2_burst_n24", "dagster_w4_s2_burst_n24"],
-        "widened":  ["celery_w4_s4_burst_n24", "log_w4_s4_burst_n24", "faas_w4_s4_burst_n24", "dagster_w4_s4_burst_n24"],
-        "kill":     ["celery_w4_s2_burst_n24_kill", "log_w4_s2_burst_n24_kill", "faas_w4_s2_burst_n24_kill", "dagster_w4_s2_burst_n24_kill"],
-        "sparse":   ["celery_w2_s2_steady0.1_n6", "log_w2_s2_steady0.1_n6", "faas_w2_s2_steady0.1_n6", "dagster_w2_s2_steady0.1_n6"],
+        "balanced": [
+            "celery_w2_s2_burst_n24",
+            "log_w2_s2_burst_n24",
+            "faas_w2_s2_burst_n24",
+            "dagster_w2_s2_burst_n24",
+        ],
+        "oversub": [
+            "celery_w4_s2_burst_n24",
+            "log_w4_s2_burst_n24",
+            "faas_w4_s2_burst_n24",
+            "dagster_w4_s2_burst_n24",
+        ],
+        "widened": [
+            "celery_w4_s4_burst_n24",
+            "log_w4_s4_burst_n24",
+            "faas_w4_s4_burst_n24",
+            "dagster_w4_s4_burst_n24",
+        ],
+        "kill": [
+            "celery_w4_s2_burst_n24_kill",
+            "log_w4_s2_burst_n24_kill",
+            "faas_w4_s2_burst_n24_kill",
+            "dagster_w4_s2_burst_n24_kill",
+        ],
+        "sparse": [
+            "celery_w2_s2_steady0.1_n6",
+            "log_w2_s2_steady0.1_n6",
+            "faas_w2_s2_steady0.1_n6",
+            "dagster_w2_s2_steady0.1_n6",
+        ],
     }
     alt = {c["case"] for c in results}
     out = {"scenarios": {}, "results": results}
@@ -124,7 +186,7 @@ def main():
     size = path.stat().st_size
     for name, runs in out["scenarios"].items():
         print(name, {k: len(v["events"]) for k, v in runs.items()})
-    print(f"wrote {path} ({size/1024:.0f} KB)")
+    print(f"wrote {path} ({size / 1024:.0f} KB)")
 
 
 if __name__ == "__main__":
